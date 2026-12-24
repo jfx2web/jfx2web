@@ -18,16 +18,20 @@ Live.mount("app", new VBox(12, name, hello, greeting));
 
 **What is different from JavaFX:** a browser cannot block, so there is no `showAndWait()`; use `show(result -> ...)`. `Task` and `Service` take turns with the page (a task that sleeps needs `asyncEnabled` in TeaVM). A further `Stage` is a window inside the page. An application starts with `launch(Main::new, args)`.
 
-To write a component of your own: [docs/write-a-component.md](docs/write-a-component.md), with the example in `own-component`.
-
-JavaFX's Ensemble samples: `node ensemble/build.mjs [text]` builds `target/ensemble/web/ensemble.html` from those that compile, `bash ensemble/reference.sh` draws them with real JavaFX, `node ensemble/run.mjs` opens each in Chrome and writes `target/ensemble/report.html`.
-
 It is young: version 0.1, not released.
 
-Build it with `mvn install`, then `mvn package` in `demo`, and open `demo/target/web/gallery.html`. `demo/browser-checks/all.sh` runs the checks in Chrome.
+## The repositories
+
+- **jfx2web**, this one: the core. Nodes, layout, events, scene and stage, animation, and what a component is written with (`core`); JavaFX CSS written once in Java and printed as JavaFX CSS and as web CSS (`css`).
+- [components](https://github.com/jfx2web/components): controls, tables, graphics, charts, media, and the modena theme. An app depends on its `jfx2web`, which brings in everything.
+- [demos](https://github.com/jfx2web/demos): small pages to copy from, and a component written outside the library.
+
+To write a component of your own: [docs/write-a-component.md](docs/write-a-component.md).
+
+Build it with `mvn install`. The browser checks are in components.
 
 ## Licence
 
-Apache License 2.0. Two parts are under OpenJFX's licence, the GPL 2 with the Classpath exception, which lets you link them into a program under any licence: the file `ColorPalette.java`, whose colour grid comes from OpenJFX, and the separate library `luvsfx`, JavaFX's modena theme converted to Java. The `javafx.base` library that every page contains has the same licence.
+`core`: Apache License 2.0. `css`: OpenJFX's licence, the GPL 2 with the Classpath exception, which lets you link it into a program under any licence; its colour rules follow modena.css and JavaFX's colour arithmetic. The `javafx.base` library that every page contains has the same licence.
 
 jfx2web is not affiliated with Oracle or OpenJFX. Java is a trademark of Oracle.

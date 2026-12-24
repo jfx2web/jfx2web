@@ -1,6 +1,6 @@
 # Write a component of your own
 
-A component is a Java class with JavaFX properties outside and HTML inside. It lives in your own package and project, and needs nothing internal of jfx2web: jfx2web's own controls are written with the same few parts. The whole example of this page is in [`own-component`](../own-component): a star rating.
+A component is a Java class with JavaFX properties outside and HTML inside. It lives in your own package and project, and needs nothing internal of jfx2web: jfx2web's own controls are written with the same few parts. The whole example of this page is in [`own-component`](https://github.com/jfx2web/demos/tree/main/own-component): a star rating.
 
 **First ask whether you need one.** Controls put together in a `VBox` or `HBox` are a component already: extend the pane and fill it in the constructor, as in JavaFX. Read on when you need HTML of your own.
 
@@ -70,7 +70,7 @@ div(stars, after.fragment())
 
 Two ways, and both leave the last word to the page's own CSS.
 
-- **`Theme.needs("rating", RatingCss::rules)`**: the look that belongs to the theme. Written with luvsfx it uses JavaFX's names for the colours, so it follows `Theme.modena("#3a3f44")` like every other control. A page without a theme does not carry it.
+- **`Theme.needs("rating", RatingCss::rules)`**: the look that belongs to the theme. Written with jfx2web-css it uses JavaFX's names for the colours, so it follows `Theme.modena("#3a3f44")` like every other control. A page without a theme does not carry it.
 - **`Theme.always("rating-pop", css)`**: what the component cannot do without, such as an animation or the position of its parts. As CSS text; [luvs](https://github.com/luvml/luvs) writes it for you.
 
 ```java
@@ -78,7 +78,7 @@ rule(".rating > .star:full", background_color(ACCENT)),
 rule(".rating:disabled", opacity(0.4))
 ```
 
-In a luvsfx rule, `:hover`, `:focused` and `:armed` are the browser's; every other pseudo-class is one of yours, bound with `Bind.pseudoClass`. In plain CSS it is `[data-fx~="full"]`. Make the names of your style classes and theme parts your own: they are shared by the whole page.
+In a jfx2web-css rule, `:hover`, `:focused` and `:armed` are the browser's; every other pseudo-class is one of yours, bound with `Bind.pseudoClass`. In plain CSS it is `[data-fx~="full"]`. Make the names of your style classes and theme parts your own: they are shared by the whole page.
 
 **Size and stretching:** `naturalDisplay()` is the CSS display of your element. `fillsWidth()` and `fillsHeight()` say whether a `VBox` or `HBox` stretches it, as JavaFX does with a list but not with a button.
 
@@ -122,5 +122,5 @@ An effect of your own extends `Effect`: `follow(...)` in the constructor names i
 - With the mouse **and** with the keyboard: a component the user works with has `tabindex`, a `role` and arrow keys or Enter.
 - Disabled: it neither answers nor takes the focus. The base class only draws and marks it.
 - With a dark base, `Theme.modena("#3a3f44")`, and without a theme.
-- In the built page, not only in Java. `demo/browser-checks/rating.mjs` clicks and types in the example.
+- In the built page, not only in Java. `own-component/rating.mjs` clicks and types in the example.
 - Bindings that must live as long as the node: keep them in a field. JavaFX's bindings listen weakly, and the browser collects what nothing holds.
