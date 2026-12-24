@@ -7,6 +7,10 @@
     <packaging>pom</packaging>
     <name>jfx2web-core-parent</name>
     <description>The core of jfx2web: nodes, layout, events, scene, animation and the way to write a component; and the style engine.</description>
+    <url>https://github.com/jfx2web/jfx2web</url>
+    <licenses><license><name>Apache License, Version 2.0</name><url>https://www.apache.org/licenses/LICENSE-2.0.txt</url><distribution>repo</distribution></license></licenses>
+    <developers><developer><id>ivan-velikanov</id><name>Ivan Velikanov</name><url>https://github.com/jfx2web</url></developer></developers>
+    <scm><connection>scm:git:https://github.com/jfx2web/jfx2web.git</connection><developerConnection>scm:git:ssh://git@github.com/jfx2web/jfx2web.git</developerConnection><url>https://github.com/jfx2web/jfx2web</url></scm>
     <modules>
         <module>css</module>
         <module>core</module>
@@ -18,4 +22,14 @@
         <javafx.version>25.0.2</javafx.version>
         <luvml.version>2.6</luvml.version>
     </properties>
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>3.3.1</version>
+                <executions><execution><id>sources</id><goals><goal>jar-no-fork</goal></goals></execution></executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

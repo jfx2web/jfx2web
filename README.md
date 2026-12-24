@@ -20,6 +20,29 @@ Live.mount("app", new VBox(12, name, hello, greeting));
 
 It is young: version 0.1, not released.
 
+## Use it
+
+Snapshots are on Maven Central's snapshot repository. They can change any day; there is no release yet. **The class names will change soon:** the components move from `jfx2web.*` to JavaFX's own names, so that an app keeps its `javafx.*` imports.
+
+```xml
+<repositories>
+    <repository>
+        <id>central-snapshots</id>
+        <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+        <releases><enabled>false</enabled></releases>
+        <snapshots><enabled>true</enabled></snapshots>
+    </repository>
+</repositories>
+
+<dependency>
+    <groupId>io.github.jfx2web</groupId>
+    <artifactId>jfx2web</artifactId>
+    <version>0.1-SNAPSHOT</version>
+</dependency>
+```
+
+Your page is compiled by TeaVM 0.17's Maven plugin. A complete, small project to copy: [own-component/pom.xml](https://github.com/jfx2web/demos/blob/main/own-component/pom.xml), with the repository above added.
+
 ## The repositories
 
 - **jfx2web**, this one: the core. Nodes, layout, events, scene and stage, animation, and what a component is written with (`core`); JavaFX CSS written once in Java and printed as JavaFX CSS and as web CSS (`css`).
