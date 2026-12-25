@@ -4,13 +4,12 @@ import javafx.geometry.VPos;
 import jfx2web.Track;
 
 /** How a row of a {@link GridPane} is sized. Set before the grid is shown, or call the grid's requestLayout after a change. */
-public class RowConstraints {
+public class RowConstraints extends ConstraintsBase {
     private double minHeight = Region.USE_COMPUTED_SIZE, prefHeight = Region.USE_COMPUTED_SIZE, maxHeight = Region.USE_COMPUTED_SIZE;
     private double percentHeight = Region.USE_COMPUTED_SIZE;
     private Priority vgrow;
     private VPos valignment;
     private boolean fillHeight = true;
-    Runnable changed = () -> {};
 
     public RowConstraints() {}
 

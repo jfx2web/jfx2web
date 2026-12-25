@@ -1,5 +1,6 @@
 package jfx2web;
 
+import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 
 import javafx.beans.property.BooleanProperty;
@@ -31,7 +32,7 @@ public abstract class NodeLayout extends NodeBase {
     }
 
     /** Without transforms, clip and effect. */
-    public Bounds getLayoutBounds() { return new Bounds(web_originX(), web_originY(), web_measuredWidth(), web_measuredHeight()); }
+    public Bounds getLayoutBounds() { return new BoundingBox(web_originX(), web_originY(), web_measuredWidth(), web_measuredHeight()); }
 
     /** Here the same as the layout bounds: effects and clips do not count. */
     public Bounds getBoundsInLocal() { return getLayoutBounds(); }
@@ -39,12 +40,12 @@ public abstract class NodeLayout extends NodeBase {
     /** Where the node is in its parent, transforms included. */
     public Bounds getBoundsInParent() {
         var self = web_self();
-        if (web_element == null) return new Bounds(self.getLayoutX() + web_originX(), self.getLayoutY() + web_originY(), 0, 0);
+        if (web_element == null) return new BoundingBox(self.getLayoutX() + web_originX(), self.getLayoutY() + web_originY(), 0, 0);
         var mine = Js.rect(web_element);
         var up = web_owner;
-        if (up == null || up.web_element == null) return new Bounds(mine.getX(), mine.getY(), mine.getWidth(), mine.getHeight());
+        if (up == null || up.web_element == null) return new BoundingBox(mine.getX(), mine.getY(), mine.getWidth(), mine.getHeight());
         var from = Js.rect(up.web_element);
-        return new Bounds(mine.getX() - from.getX() + up.web_originX(), mine.getY() - from.getY() + up.web_originY(), mine.getWidth(), mine.getHeight());
+        return new BoundingBox(mine.getX() - from.getX() + up.web_originX(), mine.getY() - from.getY() + up.web_originY(), mine.getWidth(), mine.getHeight());
     }
 
     public boolean isResizable() { return false; }

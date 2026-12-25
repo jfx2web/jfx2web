@@ -4,13 +4,12 @@ import javafx.geometry.HPos;
 import jfx2web.Track;
 
 /** How a column of a {@link GridPane} is sized. Set before the grid is shown, or call the grid's requestLayout after a change. */
-public class ColumnConstraints {
+public class ColumnConstraints extends ConstraintsBase {
     private double minWidth = Region.USE_COMPUTED_SIZE, prefWidth = Region.USE_COMPUTED_SIZE, maxWidth = Region.USE_COMPUTED_SIZE;
     private double percentWidth = Region.USE_COMPUTED_SIZE;
     private Priority hgrow;
     private HPos halignment;
     private boolean fillWidth = true;
-    Runnable changed = () -> {};
 
     public ColumnConstraints() {}
 

@@ -1,5 +1,6 @@
 package jfx2web;
 
+import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 
@@ -91,7 +92,7 @@ public abstract class Graphic extends Node {
 
     public Bounds getLayoutBounds() {
         var b = web_box();
-        return new Bounds(b[0], b[1], b[2], b[3]);
+        return new BoundingBox(b[0], b[1], b[2], b[3]);
     }
 
     /** Here the same as the layout bounds: effects and clips do not count. */

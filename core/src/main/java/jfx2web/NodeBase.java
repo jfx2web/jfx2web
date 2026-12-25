@@ -1,5 +1,7 @@
 package jfx2web;
 
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -136,6 +138,20 @@ public abstract class NodeBase {
         var r = Js.rect(web_element);
         return new Point2D(r.getX() + x, r.getY() + y);
     }
+
+    public Point2D localToScene(Point2D p) { return localToScene(p.getX(), p.getY()); }
+    public Point2D sceneToLocal(Point2D p) { return sceneToLocal(p.getX(), p.getY()); }
+    public Bounds localToScene(Bounds b) {
+        var at = localToScene(b.getMinX(), b.getMinY());
+        return new BoundingBox(at.getX(), at.getY(), b.getWidth(), b.getHeight());
+    }
+
+    /** The screen of an app in a page is the browser's window. */
+    public Point2D localToScreen(double x, double y) { return localToScene(x, y); }
+    public Point2D localToScreen(Point2D p) { return localToScene(p); }
+    public Bounds localToScreen(Bounds b) { return localToScene(b); }
+    public Point2D screenToLocal(double x, double y) { return sceneToLocal(x, y); }
+    public Point2D screenToLocal(Point2D p) { return sceneToLocal(p); }
 
     public Point2D sceneToLocal(double x, double y) {
         if (web_element == null) return new Point2D(x, y);

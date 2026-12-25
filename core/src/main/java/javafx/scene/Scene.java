@@ -1,5 +1,7 @@
 package javafx.scene;
 
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.stage.Window;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.paint.Color;
@@ -37,6 +39,7 @@ import org.teavm.jso.dom.html.HTMLDocument;
  */
 public class Scene implements NodeEvents {
     private final ObjectProperty<Parent> root = new SimpleObjectProperty<>(this, "root");
+    public final ReadOnlyObjectWrapper<Window> web_window = new ReadOnlyObjectWrapper<>(this, "window");
     private final ObservableList<String> stylesheets = FXCollections.observableArrayList();
     private final ObservableMap<KeyCombination, Runnable> accelerators = FXCollections.observableMap(new HashMap<>());
     public final double web_prefWidth, web_prefHeight;
@@ -187,6 +190,9 @@ public class Scene implements NodeEvents {
     public final Parent getRoot() { return root.get(); }
     public final void setRoot(Parent value) { root.set(value); }
     public final ObservableList<String> getStylesheets() { return stylesheets; }
+    /** The stage that shows it; null for a scene put into a page's element. */
+    public final ReadOnlyObjectProperty<Window> windowProperty() { return web_window.getReadOnlyProperty(); }
+    public final Window getWindow() { return web_window.get(); }
     public final ObservableMap<KeyCombination, Runnable> getAccelerators() { return accelerators; }
     public Node lookup(String selector) { return getRoot().lookup(selector); }
 }

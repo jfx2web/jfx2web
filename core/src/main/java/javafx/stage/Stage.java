@@ -12,7 +12,6 @@ import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
-import javafx.event.EventHandler;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSObject;
 
@@ -61,21 +60,24 @@ public class Stage extends StageState {
     public void setScene(Scene value) {
         var shown = isShowing();
         if (shown) takeOut();
+        if (web_scene != null) web_scene.web_window.set(null);
         web_scene = value;
-        web_showing.set(false);
+        if (value != null) value.web_window.set(this);
+        if (shown) web_shows(false);
         if (shown) show();
     }
 
     public void show() {
         if (isShowing() || web_scene == null) return;
+        web_tell(WindowEvent.WINDOW_SHOWING);
         if (page) showPage();
         else showWindow();
         showTitle();
         showIcon();
         // asked for before there was a window
         if (box != null && web_fullScreen.get() && !StageWindow.isFull(box)) StageWindow.fullScreen(box, true);
-        web_showing.set(true);
-        send(web_onShown, WindowEvent.WINDOW_SHOWN);
+        web_shows(true);
+        web_tell(WindowEvent.WINDOW_SHOWN);
     }
 
     private void showPage() {
@@ -119,24 +121,15 @@ public class Stage extends StageState {
     /** Takes the window, or the page's scene, out of the page; {@link #show} puts it back. */
     public void close() {
         if (!isShowing()) return;
-        send(web_onHiding, WindowEvent.WINDOW_HIDING);
+        web_tell(WindowEvent.WINDOW_HIDING);
         takeOut();
-        web_showing.set(false);
-        send(web_onHidden, WindowEvent.WINDOW_HIDDEN);
+        web_shows(false);
+        web_tell(WindowEvent.WINDOW_HIDDEN);
     }
 
-    public void hide() { close(); }
+    @Override public void hide() { close(); }
 
-    private void requestClose() {
-        var event = send(web_onCloseRequest, WindowEvent.WINDOW_CLOSE_REQUEST);
-        if (!event.isConsumed()) close();
-    }
-
-    private WindowEvent send(EventHandler<WindowEvent> handler, javafx.event.EventType<WindowEvent> type) {
-        var event = new WindowEvent(type);
-        if (handler != null) handler.handle(event);
-        return event;
-    }
+    private void requestClose() { if (!web_tell(WindowEvent.WINDOW_CLOSE_REQUEST)) close(); }
 
     private void showTitle() {
         var text = getTitle();
@@ -154,10 +147,10 @@ public class Stage extends StageState {
     /** The window takes the size its scene asks for again. */
     public void sizeToScene() { if (box != null) StageWindow.size(box, -1, -1); }
 
-    public final double getX() { return box != null && isShowing() ? StageWindow.measure(box, "left") : web_x.get(); }
-    public final double getY() { return box != null && isShowing() ? StageWindow.measure(box, "top") : web_y.get(); }
-    public final double getWidth() { return !isShowing() ? web_width.get() : StageWindow.measure(box != null ? box : host, "width"); }
-    public final double getHeight() { return !isShowing() ? web_height.get() : StageWindow.measure(box != null ? box : host, "height"); }
+    @Override public final double getX() { return box != null && isShowing() ? StageWindow.measure(box, "left") : web_x.get(); }
+    @Override public final double getY() { return box != null && isShowing() ? StageWindow.measure(box, "top") : web_y.get(); }
+    @Override public final double getWidth() { return !isShowing() ? web_width.get() : StageWindow.measure(box != null ? box : host, "width"); }
+    @Override public final double getHeight() { return !isShowing() ? web_height.get() : StageWindow.measure(box != null ? box : host, "height"); }
 
     @JSBody(params = {"w", "h"}, script = "var d = document.createElement('div'); var n = document.querySelectorAll('.jfx2web-stage').length; d.id = 'jfx2web-stage' + n; "
         + "d.className = 'jfx2web-stage'; d.style.display = 'grid'; d.style.minHeight = h > 0 ? 'max(100vh, ' + h + 'px)' : '100vh'; if (w > 0) d.style.minWidth = w + 'px'; "

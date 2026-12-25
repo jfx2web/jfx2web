@@ -1,5 +1,6 @@
 package jfx2web;
 
+import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -154,7 +155,7 @@ public abstract class ParentLayout extends Node {
     public Bounds getLayoutBounds() {
         if (!web_grouped) return super.getLayoutBounds();
         layout();
-        return new Bounds(groupX, groupY, groupWidth, groupHeight);
+        return new BoundingBox(groupX, groupY, groupWidth, groupHeight);
     }
 
     /** JavaFX's preferred size of a plain pane reaches its furthest child: kept as its least size. */

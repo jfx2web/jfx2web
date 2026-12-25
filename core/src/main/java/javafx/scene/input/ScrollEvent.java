@@ -11,7 +11,7 @@ import javafx.event.EventType;
 import org.teavm.jso.JSObject;
 
 /** A turn of the wheel or a touchpad scroll. As in JavaFX a positive deltaY is a scroll up; the amounts are the browser's pixels. */
-public class ScrollEvent extends LocatedEvent {
+public class ScrollEvent extends GestureEvent {
     public static final EventType<ScrollEvent> ANY = new EventType<>(Event.ANY, "ANY_SCROLL");
     public static final EventType<ScrollEvent> SCROLL = new EventType<>(ANY, "SCROLL");
     /** A finger on the screen starts and ends a scroll; a mouse wheel does neither, as in JavaFX. */
@@ -32,13 +32,13 @@ public class ScrollEvent extends LocatedEvent {
     private double totalX, totalY;
 
     ScrollEvent(Handlers h, JSObject el, JsEvent e) {
-        super(h, el, e, SCROLL);
+        super(h, el, e, SCROLL, false);
         deltaX = -e.getDeltaX();
         deltaY = -e.getDeltaY();
     }
 
     public ScrollEvent(Handlers h, JSObject el, JsEvent e, EventType<ScrollEvent> type, double dx, double dy, double totalX, double totalY) {
-        super(h, el, e, type);
+        super(h, el, e, type, true);
         deltaX = dx;
         deltaY = dy;
         this.totalX = totalX;
@@ -47,7 +47,6 @@ public class ScrollEvent extends LocatedEvent {
 
     public final double getTotalDeltaX() { return totalX; }
     public final double getTotalDeltaY() { return totalY; }
-    public final boolean isInertia() { return false; }
 
     @Override
     public void web_after(JsEvent e) {
