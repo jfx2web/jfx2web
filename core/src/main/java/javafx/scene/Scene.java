@@ -110,14 +110,17 @@ public class Scene implements NodeEvents {
 
     private Paint fill;
 
-    private static void addSheet(String sheet) { Js.addSheet(sheet, sheet.indexOf('{') >= 0); }
+    /** As in JavaFX, an address that begins with a slash is a file among the app's classes; those lie beside the page. */
+    private static String address(String sheet) { return sheet.startsWith("/") && sheet.indexOf('{') < 0 ? sheet.substring(1) : sheet; }
+    private static void addSheet(String sheet) { Js.addSheet(address(sheet), sheet.indexOf('{') >= 0); }
+    private static void removeSheet(String sheet) { Js.removeSheet(address(sheet)); }
 
     /** Keeps the page's style sheets in step with a list of URLs or CSS texts. */
     static void web_follow(ObservableList<String> sheets) {
         sheets.forEach(Scene::addSheet);
         sheets.addListener((ListChangeListener<String>) c -> {
             while (c.next()) {
-                c.getRemoved().forEach(Js::removeSheet);
+                c.getRemoved().forEach(Scene::removeSheet);
                 c.getAddedSubList().forEach(Scene::addSheet);
             }
         });

@@ -1,9 +1,11 @@
 package jfx2web.css;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import luvs.CssPropertyFrag;
 import luvs.CssRule;
@@ -17,6 +19,8 @@ public final class FxCss {
 
     public static String sheet(String css, Palette palette, Consumer<String> unsupported) {
         var out = new ArrayList<CssRule>();
+        var seen = new HashMap<String, Decl[]>();
+        String faded = null;
         var text = uncommented(css);
         var from = 0;
         while (true) {
@@ -31,11 +35,43 @@ public final class FxCss {
                 continue;
             }
             var decls = declarations(text.substring(open + 1, close), selector, unsupported);
-            new Rule(selector, Selectors.web(selector), decls).web(out, palette);
+            var edge = edge(selector, decls, seen);
+            new Rule(selector, Selectors.web(selector), decls).web(out, palette, edge);
+            var bars = Selectors.scrollBars(selector);
+            if (bars == null) continue;
+            var opacity = selector.equals(".scroll-bar") ? opacity(text.substring(open + 1, close)) : null;
+            if (opacity != null) faded = opacity;
+            if (faded != null) for (var i = 0; i < decls.length; i++) if (decls[i] instanceof Layers.Colors c) decls[i] = Layers.faded(c, faded);
+            new Rule(selector, bars, decls).web(out, palette, decls);
         }
         var b = new StringBuilder();
         for (var rule : out) b.append(rule.toString()).append('\n');
         return b.append(early(b.toString())).toString();
+    }
+
+    /**
+     * The colours and the insets that hold together for a rule that gives only one of them: ".button:focused" changes the
+     * colours and keeps the insets of ".button". The edge is drawn from both.
+     */
+    private static Decl[] edge(String selector, Decl[] decls, Map<String, Decl[]> seen) {
+        Decl colors = null, insets = null;
+        for (var d : decls) {
+            if (d instanceof Layers.Colors) colors = d;
+            if (d instanceof Layers.Insets) insets = d;
+        }
+        if (colors == null && insets == null) return decls;
+        var all = Selectors.split(selector);
+        for (var each : all) for (var from : new String[] {each, Selectors.stateless(each)}) {
+            var before = seen.get(from);
+            if (before == null) continue;
+            if (colors == null) colors = before[0];
+            if (insets == null) insets = before[1];
+        }
+        // one colour and no insets anywhere: nothing is left of an edge that another rule may have drawn
+        if (insets == null && colors instanceof Layers.Colors c && c.paints().length == 1) insets = Fx.background_insets(0);
+        Decl[] now = {colors, insets};
+        for (var each : all) seen.put(each, now);
+        return colors == null || insets == null ? decls : now;
     }
 
     /**
@@ -90,7 +126,7 @@ public final class FxCss {
             read.remove(property);
             read.put(property, declaration.substring(colon + 1).replace("!important", "").strip());
         }
-        FxBlock.settle(read);
+        FxBlock.settle(read, selector);
         for (var each : read.entrySet()) {
             String name = each.getKey(), value = each.getValue();
             var where = selector == null ? name + ": " + value : selector + " { " + name + ": " + value + " }";
@@ -103,6 +139,11 @@ public final class FxCss {
             }
         }
         return all.toArray(Decl[]::new);
+    }
+
+    private static String opacity(String block) {
+        for (var declaration : FxValues.split(block, ';')) if (declaration.startsWith("-fx-opacity")) return declaration.substring(declaration.indexOf(':') + 1).strip();
+        return null;
     }
 
     private static String uncommented(String css) {

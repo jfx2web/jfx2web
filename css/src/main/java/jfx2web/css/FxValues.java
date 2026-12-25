@@ -65,7 +65,7 @@ final class FxValues {
         var v = value.strip();
         var lower = v.toLowerCase();
         if (lower.startsWith("#")) return Rgba.hex(v);
-        if (lower.equals("transparent")) return new Rgba(0, 0, 0, 0);
+        if (lower.equals("transparent") || lower.equals("none")) return new Rgba(0, 0, 0, 0);
         if (lower.startsWith("rgb")) return rgb(arguments(v));
         if (lower.startsWith("hsb")) {
             var a = arguments(v);

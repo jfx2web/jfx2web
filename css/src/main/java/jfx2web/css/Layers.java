@@ -24,6 +24,12 @@ final class Layers {
         }
     }
 
+    static Colors faded(Colors c, String share) {
+        var all = new Paint[c.paints.length];
+        for (var i = 0; i < all.length; i++) all[i] = c.paints[i].gradient() ? c.paints[i] : new Faded(c.paints[i], share);
+        return new Colors(all);
+    }
+
     record Insets(Box... boxes) implements Decl {
         @Override public void fx(Out out) { out.set("-fx-background-insets", list(boxes)); }
 

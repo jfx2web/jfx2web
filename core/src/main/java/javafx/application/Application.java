@@ -2,6 +2,7 @@ package javafx.application;
 
 import javafx.stage.Stage;
 import jfx2web.Js;
+import jfx2web.Theme;
 
 import java.util.function.Supplier;
 import org.teavm.jso.JSBody;
@@ -12,7 +13,22 @@ import org.teavm.jso.JSObject;
  * without the theme and leaves the page as it is, for a page that is not only this application.
  */
 public abstract class Application {
+    public static final String STYLESHEET_CASPIAN = "CASPIAN";
+    public static final String STYLESHEET_MODENA = "MODENA";
     private static Application running;
+    private static String sheet;
+
+    /**
+     * The theme of the whole page, instead of modena; null brings modena back. The build converts the stylesheets that an app names, its own
+     * and those in its libraries, and puts them beside the page. Caspian is not here: it is modena too.
+     */
+    public static void setUserAgentStylesheet(String url) {
+        sheet = url;
+        if (url == null || url.equals(STYLESHEET_MODENA) || url.equals(STYLESHEET_CASPIAN)) Theme.modena();
+        else Theme.sheet(url.startsWith("/") ? url.substring(1) : url);
+    }
+
+    public static String getUserAgentStylesheet() { return sheet; }
 
     public void init() throws Exception { }
     public abstract void start(Stage primaryStage) throws Exception;

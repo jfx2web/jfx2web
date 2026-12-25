@@ -27,6 +27,19 @@ public final class Sheet {
         return "@layer luvsfx {\n" + text(all) + "}\n";
     }
 
+    /** Under every structure: a button or list of the browser's without the browser's own look, weaker than any rule. */
+    public static String plain() {
+        return "@layer luvsfx {\n:where(.root) :where(button) { border: 0; background: none; padding: 0; margin: 0; font: inherit; color: inherit }\n"
+            + ".root { font: 12px \"Segoe UI\", system-ui, sans-serif; line-height: 1.25 }\n}\n";
+    }
+
+    /** Only what places the elements: under a theme that replaces modena, as a user agent stylesheet does in JavaFX. */
+    public String structure() {
+        var all = new ArrayList<CssRule>();
+        for (var r : rules) Structure.of(r).web(all, Palette.MODENA);
+        return "@layer luvsfx {\n" + text(all) + "}\n";
+    }
+
     /** The values behind the looked-up colours, for the element that carries the class root. */
     public static String root(Palette p) {
         var b = new StringBuilder("@layer luvsfx {\n.root {\n");

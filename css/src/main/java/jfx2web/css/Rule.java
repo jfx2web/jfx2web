@@ -22,10 +22,14 @@ public record Rule(CharSequence selector, String webForm, Decl[] decls) {
         out.addTo(rules);
     }
 
-    void web(List<CssRule> rules, Palette p) {
+    void web(List<CssRule> rules, Palette p) { web(rules, p, decls); }
+
+    /** {@code edge}: what the shadows are read from, when that is more than this rule says. */
+    void web(List<CssRule> rules, Palette p, Decl[] edge) {
         var out = new Out(webForm != null ? webForm : Selectors.web(selector.toString()));
         for (var d : decls) d.web(out, p);
-        Layers.shadow(out, p, decls);
+        Layers.shadow(out, p, edge);
         out.addTo(rules);
     }
+
 }

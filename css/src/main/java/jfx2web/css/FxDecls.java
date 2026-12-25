@@ -18,7 +18,9 @@ final class FxDecls {
         switch (name) {
             case "-fx-background-color" -> out.add(background_color(split(value, ',').stream().map(FxValues::paint).toArray(Paint[]::new)));
             case "-fx-background-insets" -> out.add(background_insets(boxes(value)));
-            case "-fx-background-radius" -> out.add(background_radius(boxes(value)));
+            case "-fx-background-radius" -> out.add(value.contains("em") ? only_web("border-radius", lengths(split(value, ',').get(0))) : background_radius(boxes(value)));
+            // the text's own padding: on the web the gap between the box or picture and the text
+            case "-fx-label-padding" -> { if (split(value, ' ').size() == 4) out.add(only_web("column-gap", length(split(value, ' ').get(3)))); }
             case "-fx-padding" -> out.add(only_web("padding", lengths(value)));
             case "-fx-text-fill" -> out.add(text_fill(paint(value)));
             case "-fx-prompt-text-fill" -> out.add(prompt_text_fill(paint(value)));
@@ -27,7 +29,27 @@ final class FxDecls {
             case "-fx-color" -> out.add(color((Look) paint(value)));
             case "-fx-base" -> out.add(FxDecls.base(value));
             case "-fx-background" -> out.add(paint(value) instanceof Look look ? background(look) : new Behind((Rgba) paint(value)));
-            case "-fx-shape" -> out.add(FxImages.shape(value));
+            case "-fx-shape" -> FxImages.shape(value, out);
+            case "-fx-scale-shape" -> {
+                var own = value.equals("false");
+                out.add(only_web("--fx-shape-scale", own ? "var(--fx-shape-width) var(--fx-shape-height)" : "100% 100%"));
+                // JavaFX draws such a shape beyond a smaller region; a mask cannot, so the element is at least as large
+                for (var side : new String[] {"width", "height"}) if (own) size(side, "var(--fx-shape-" + side + ")", out); else out.add(only_web(side, "auto"));
+                if (!own) out.add(only_web("margin", "0"));
+            }
+            case "-fx-graphic-text-gap" -> out.add(only_web("column-gap", length(value)));
+            case "-fx-cell-size", "-fx-size" -> { if (number(value) > 0) size("height", value, out); }
+            // where this stands in stylesheets, the region is hidden as well: it takes no room and shows nothing
+            case "-fx-managed" -> { if (value.equals("false")) out.add(only_web("display", "none")); else return null; }
+            case "-fx-indent" -> out.add(only_web("--fx-indent", length(value)));
+            case "-fx-translate-x", "-fx-translate-y", "-fx-scale-x", "-fx-scale-y" -> {
+                var both = name.substring(4, name.length() - 2);
+                out.add(only_web("--fx-" + name.substring(4), both.equals("scale") ? value : length(value)));
+                var none = both.equals("scale") ? "1" : "0px";
+                out.add(only_web(both, "var(--fx-" + both + "-x, " + none + ") var(--fx-" + both + "-y, " + none + ")"));
+            }
+            case "-fx-underline" -> out.add(only_web("text-decoration-line", value.equals("true") ? "underline" : "none"));
+            case "-fx-strikethrough" -> out.add(only_web("text-decoration-line", value.equals("true") ? "line-through" : "none"));
             // twice: for an element drawn here, and for the shape inside a node's element
             case "-fx-fill" -> {
                 var fill = paint(value);
@@ -80,12 +102,8 @@ final class FxDecls {
             case "-fx-spacing" -> out.add(only_web("gap", length(value)));
             case "-fx-hgap" -> out.add(only_web("column-gap", length(value)));
             case "-fx-vgap" -> out.add(only_web("row-gap", length(value)));
-            case "-fx-pref-width" -> out.add(only_web("width", length(value)));
-            case "-fx-pref-height" -> out.add(only_web("height", length(value)));
-            case "-fx-min-width" -> out.add(only_web("min-width", length(value)));
-            case "-fx-min-height" -> out.add(only_web("min-height", length(value)));
-            case "-fx-max-width" -> out.add(only_web("max-width", length(value)));
-            case "-fx-max-height" -> out.add(only_web("max-height", length(value)));
+            case "-fx-pref-width", "-fx-pref-height" -> size(name.substring(9), value, out);
+            case "-fx-min-width", "-fx-min-height", "-fx-max-width", "-fx-max-height" -> size(name.substring(4), value, out);
             case "-fx-alignment" -> alignment(value, out);
             case "-fx-content-display" -> {
                 var how = value.toLowerCase().replace('_', '-');
@@ -116,7 +134,7 @@ final class FxDecls {
             default -> {
                 if (name.startsWith("-fx-")) return null;
                 // a looked-up colour of the stylesheet's own, or plain web CSS
-                out.add(name.startsWith("-") ? only_web("-" + name, paint(value).web(Palette.MODENA)) : only_web(name, value));
+                out.add(name.startsWith("--") ? only_web(name, value) : name.startsWith("-") ? only_web("-" + name, paint(value).web(Palette.MODENA)) : only_web(name, value));
             }
         }
         return out;
@@ -142,6 +160,12 @@ final class FxDecls {
             default -> { return false; }
         }
         return true;
+    }
+
+    /** JavaFX's sizes include the padding. */
+    private static void size(String property, String value, List<Decl> out) {
+        out.add(only_web("box-sizing", "border-box"));
+        out.add(only_web(property, length(value)));
     }
 
     private static Decl base(String value) {

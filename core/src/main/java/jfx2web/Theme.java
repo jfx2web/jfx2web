@@ -26,8 +26,15 @@ public final class Theme {
     public static void modena() { use(Palette.MODENA); }
     public static void modena(String base) { use(Palette.of(base, "#0096c9", "#039ed3")); }
 
-    public static void use(Palette palette) {
-        skin = new SheetSkin(palette);
+    public static void use(Palette palette) { use(() -> new SheetSkin(palette)); }
+
+    /** Another theme instead of modena, by the address of its stylesheet, converted to web CSS by the build: what {@code Application.setUserAgentStylesheet} does. */
+    public static void sheet(String address) { use(() -> new ThemeSkin(address)); }
+
+    /** The one before goes first: both kinds put their sheets in the page as they are made. */
+    private static void use(Supplier<Skin> next) {
+        if (skin != null) skin.end();
+        skin = next.get();
         for (var rules : USED.values()) skin.add(rules);
     }
 

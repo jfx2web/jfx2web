@@ -18,32 +18,15 @@ final class FxImages {
         @Override public void web(Out out, Palette p) { out.part("::before", "content", image); }
     }
 
-    /** -fx-shape: its bounds are read from the path, which takes the absolute commands M, L, H, V, C, Q and Z. */
-    static Decl shape(String value) {
+    /** -fx-shape: stretched over the region, or with -fx-scale-shape: false in its own size in the middle. */
+    static void shape(String value, List<Decl> out) {
         var path = value.replace("\"", "").strip();
-        double left = Double.MAX_VALUE, top = Double.MAX_VALUE, right = -Double.MAX_VALUE, bottom = -Double.MAX_VALUE;
-        var command = 'M';
-        var x = true;
-        var number = new StringBuilder();
-        for (var i = 0; i <= path.length(); i++) {
-            var c = i < path.length() ? path.charAt(i) : ' ';
-            if (Character.isDigit(c) || c == '.' || c == '-' && number.isEmpty()) { number.append(c); continue; }
-            if (!number.isEmpty()) {
-                var v = Double.parseDouble(number.toString());
-                number.setLength(0);
-                var across = command == 'H' || command != 'V' && x;
-                if (across) { left = Math.min(left, v); right = Math.max(right, v); }
-                else { top = Math.min(top, v); bottom = Math.max(bottom, v); }
-                if (command != 'H' && command != 'V') x = !x;
-            }
-            if (c == '-') number.append(c);
-            else if (Character.isLetter(c)) {
-                if ("MLHVCQZ".indexOf(c) < 0) throw new IllegalArgumentException("path command " + c + " is not read here");
-                command = c;
-                x = true;
-            }
-        }
-        return Fx.shape(path, left, top, right - left, bottom - top);
+        var bounds = PathBounds.of(path);
+        double width = bounds[2] - bounds[0], height = bounds[3] - bounds[1];
+        out.add(Fx.shape(path, bounds[0], bounds[1], width, height));
+        out.add(only_web("--fx-shape-width", Num.px(width)));
+        out.add(only_web("--fx-shape-height", Num.px(height)));
+        out.add(only_web("mask-size", "var(--fx-shape-scale, 100% 100%)"));
     }
 
     /** dropshadow(blur-type, colour, radius, spread, x, y) and innershadow(...), the two effects stylesheets use. */
