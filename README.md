@@ -17,14 +17,14 @@ public class HelloButton extends Application {
 }
 ```
 
-[See it run](https://jfx2web.github.io/demos/hello-button.html): 195 KB, or 74 KB compressed, with JavaFX's properties and its modena look inside. More: [JavaFX's demo app Ensemble](https://jfx2web.github.io/ensemble/), 128 of its 136 samples run.
+[See it run](https://jfx2web.github.io/demos/hello-button.html): 206 KB, or 78 KB compressed, with JavaFX's properties and its modena look inside. More: [JavaFX's demo app Ensemble](https://jfx2web.github.io/ensemble/), 128 of its 136 samples run.
 
 - **JavaFX's names, properties and bindings.** Properties, bindings and observable lists are JavaFX's own module `javafx.base`, unchanged.
 - **Real HTML.** Each control is HTML inside, written with [luvml](https://github.com/luvml/luvml). There is no JVM in the page, no WebAssembly, and nothing runs on a server. The browser does the layout.
 - **Only what is used.** [TeaVM](https://teavm.org) compiles the page to JavaScript and leaves out what it does not use.
 - **JavaFX's look.** Modena, from any base colour. Only the styles of the controls in use are in the page.
 
-**What is different from JavaFX:** a browser cannot block, so a dialog answers with a call back instead of `showAndWait()`, unless the page allows waiting. `Task` and `Service` take turns with the page. A further `Stage` is a window inside the page. There is no 3D and no FXML. What is missing is marked: the compiler names the line, and the call says so.
+**What is different from JavaFX:** a browser cannot block. `showAndWait()` still waits, in an app started with `launch(args)`, from the action of a button or menu, a `runLater` or `start()`; TeaVM's option `asyncEnabled` has to be on for it. `Task` and `Service` take turns with the page. A further `Stage` is a window inside the page. There is no 3D and no FXML. What is missing is marked: the compiler names the line, and the call says so.
 
 It is young: version 0.1, tested only in Chrome, with snapshots on Maven Central and no release yet. More about what it is and is not, with pictures: [the page of the organisation](https://github.com/jfx2web).
 
