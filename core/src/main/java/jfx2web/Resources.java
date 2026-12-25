@@ -7,7 +7,6 @@ import java.util.Locale;
 /**
  * Files that JavaFX code finds beside its classes ({@code getResource}), here files served beside the page under the
  * class's package path. The build copies them there. Whether a file exists is known only when the browser asks for it.
- * Ensemble's {@code rewrite.mjs} turns {@code X.class.getResource(name)} into {@code Resources.url(X.class, name)}.
  */
 public final class Resources {
     private static String root = "";
@@ -35,7 +34,12 @@ public final class Resources {
 
     /** The file's bytes, read before returning; null where there is none, and on a file: page. */
     public static InputStream stream(Class<?> type, String name) {
-        var text = ImageCalls.read(address(type, name));
+        var address = address(type, name);
+        return ImageCalls.size(address) != null ? new FileStream(address) : read(address);
+    }
+
+    static InputStream read(String address) {
+        var text = ImageCalls.read(address);
         if (text == null) return null;
         var bytes = new byte[text.length()];
         for (var i = 0; i < bytes.length; i++) bytes[i] = (byte) text.charAt(i);

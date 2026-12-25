@@ -4,6 +4,8 @@ A component is a Java class with JavaFX properties outside and HTML inside. It l
 
 **First ask whether you need one.** Controls put together in a `VBox` or `HBox` are a component already: extend the pane and fill it in the constructor, as in JavaFX. Read on when you need HTML of your own.
 
+**Names:** what is JavaFX's has JavaFX's name. What only jfx2web has in JavaFX's classes begins with `web_`, so that a method of yours, such as `draw()` or `render()`, never meets one of ours.
+
 ## The pattern
 
 ```java
@@ -16,7 +18,7 @@ public class Rating extends Control {
     }
 
     @Override
-    protected MutableElement_I<?> render() {
+    protected MutableElement_I<?> web_render() {
         var stars = frags();
         for (var i = 1; i <= 5; i++) {
             var star = i;
@@ -31,8 +33,8 @@ public class Rating extends Control {
 }
 ```
 
-- **`render()` runs once**, when the node is first shown. It writes the HTML with [luvml](https://github.com/luvml/luvml). It is never called again: whatever changes later is a binding. A handler changes a property and never the page.
-- **Extend `Control`** for something the user works with, `Region` for something that only has a size, `Graphic` for something drawn (below), `Labeled` for a text with a graphic: its `content()` is both.
+- **`web_render()` runs once**, when the node is first shown. It writes the HTML with [luvml](https://github.com/luvml/luvml). It is never called again: whatever changes later is a binding. A handler changes a property and never the page.
+- **Extend `Control`** for something the user works with, `Region` for something that only has a size, `Graphic` for something drawn (below), `Labeled` for a text with a graphic: its `web_content()` is both.
 - id, style classes, sizes, padding, `disable`, `visible`, `managed`, effects, events, tooltip and context menu come with the base class. Do not bind them again.
 
 ## The page follows a property: `Bind`
@@ -54,15 +56,15 @@ private final Slot after = new Slot("caption");
 
 // in the constructor
 caption.addListener((o, was, now) -> after.show(now));
-hold(after);
+web_hold(after);
 
-@Override protected List<? extends Node> inside() { return List.of(after); }
+@Override protected List<? extends Node> web_inside() { return List.of(after); }
 
-// in render()
+// in web_render()
 div(stars, after.fragment())
 ```
 
-`hold` and `inside` make the slot's nodes part of the scene: `getParent`, `getScene`, `lookup` and events then work for them. If your component is nothing but nodes, use `getChildren()` and `childrenFragment()` instead, without `hold` and `inside`. Give `childrenFragment()` an element of its own, with nothing beside it.
+`web_hold` and `web_inside` make the slot's nodes part of the scene: `getParent`, `getScene`, `lookup` and events then work for them. If your component is nothing but nodes, use `getChildren()` and `web_childrenFragment()` instead, without `web_hold` and `web_inside`. Give `web_childrenFragment()` an element of its own, with nothing beside it.
 
 `Slot.filled("content")` gives its one node all the room. `slot.placing((s, child) -> s.lay(child, "align-self", "center"))` places each child with CSS.
 
@@ -80,16 +82,16 @@ rule(".rating:disabled", opacity(0.4))
 
 In a jfx2web-css rule, `:hover`, `:focused` and `:armed` are the browser's; every other pseudo-class is one of yours, bound with `Bind.pseudoClass`. In plain CSS it is `[data-fx~="full"]`. Make the names of your style classes and theme parts your own: they are shared by the whole page.
 
-**Size and stretching:** `naturalDisplay()` is the CSS display of your element. `fillsWidth()` and `fillsHeight()` say whether a `VBox` or `HBox` stretches it, as JavaFX does with a list but not with a button.
+**Size and stretching:** `web_naturalDisplay()` is the CSS display of your element. `web_fillsWidth()` and `web_fillsHeight()` say whether a `VBox` or `HBox` stretches it, as JavaFX does with a list but not with a button.
 
 ## The live element
 
 Most components never need it. When yours does, for a JavaScript library or a measurement:
 
-- `whenShown(el -> ...)`: now, or as soon as the node is on the page
-- `element()`: the element, null before that
+- `web_whenShown(el -> ...)`: now, or as soon as the node is on the page
+- `web_element()`: the element, null before that
 - `Bind.element("box", el -> box = el)` among the attributes of an inner element hands over that one
-- `whenResized(() -> ...)`: after each change of size
+- `web_whenResized(() -> ...)`: after each change of size
 - `Dom` changes an element, `Gfx` makes elements and measures. `Dom.first(el, "name")` is true once per element.
 
 These take TeaVM's `JSObject`, so your project needs `teavm-jso` (scope `provided`).
@@ -98,24 +100,24 @@ These take TeaVM's `JSObject`, so your project needs `teavm-jso` (scope `provide
 
 ```java
 public class Bar extends Graphic {
-    final DoubleProperty length = number("length", 100);
+    final DoubleProperty length = web_number("length", 100);
 
-    @Override protected double[] box() { return new double[] { 0, 0, length.get(), 8 }; }
+    @Override protected double[] web_box() { return new double[] { 0, 0, length.get(), 8 }; }
 
     @Override
-    protected void draw() {
-        Dom.clear(host);
-        spanX = length.get();
-        spanY = 8;
-        var svg = Gfx.svg(host, "svg");
-        // Gfx.set(svg, "width", spanX), and so on: Bar.java
+    protected void web_draw() {
+        Dom.clear(web_host);
+        web_spanX = length.get();
+        web_spanY = 8;
+        var svg = Gfx.svg(web_host, "svg");
+        // Gfx.set(svg, "width", web_spanX), and so on: Bar.java
     }
 }
 ```
 
-`number`, `value`, `flag` and `list` make properties that redraw it. `box` is x, y, width and height, shown or not. `draw` fills `host` and records the drawn bounds in `originX`, `originY`, `spanX` and `spanY`.
+`web_number`, `web_value`, `web_flag` and `web_list` make properties that redraw it. `web_box` is x, y, width and height, shown or not. `web_draw` fills `web_host` and records the drawn bounds in `web_originX`, `web_originY`, `web_spanX` and `web_spanY`.
 
-An effect of your own extends `Effect`: `follow(...)` in the constructor names its properties, and `own()` returns `filter("blur(2px)")`.
+An effect of your own extends `Effect`: `web_follow(...)` in the constructor names its properties, and `web_own()` returns `web_filter("blur(2px)")`.
 
 ## Check it
 

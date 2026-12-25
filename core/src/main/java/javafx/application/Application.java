@@ -8,8 +8,8 @@ import org.teavm.jso.JSBody;
 import org.teavm.jso.JSObject;
 
 /**
- * JavaFX's Application. A page's main class is written as a JavaFX one, except that launch is told how to make the
- * application, since a browser build cannot make a class it is only handed: {@code launch(Main::new, args)}.
+ * JavaFX's Application. {@code launch(args)} works as in JavaFX. {@code launch(Main::new, args)} is ours: it starts an application
+ * without the theme and leaves the page as it is, for a page that is not only this application.
  */
 public abstract class Application {
     private static Application running;
@@ -37,9 +37,9 @@ public abstract class Application {
         });
     }
 
-    /** @deprecated a browser build cannot find and construct the calling class: {@code launch(Main::new, args)}. */
-    @Deprecated public static void launch(String... args) {
-        throw new UnsupportedOperationException("in the browser, say which application: launch(Main::new, args)");
+    /** The build puts the application that calls it in here (the artifact jfx2web, StartPlugin). Without that, say which one: {@code launch(Main::new, args)}. */
+    public static void launch(String... args) {
+        throw new UnsupportedOperationException("the build did not see which application this starts; say it: launch(Main::new, args)");
     }
 
     @JSBody(script = "return window;")

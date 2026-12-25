@@ -1,5 +1,6 @@
 package javafx.scene.image;
 
+import jfx2web.FileStream;
 import jfx2web.ImageCalls;
 import jfx2web.Pixels;
 
@@ -59,6 +60,13 @@ public class Image {
         this.requestedWidth = requestedWidth;
         this.requestedHeight = requestedHeight;
         this.preserveRatio = preserveRatio;
+        if (in instanceof FileStream file) {
+            url = file.address;
+            var known = ImageCalls.size(url);
+            size(known[0], known[1]);
+            load(url);
+            return;
+        }
         byte[] bytes;
         try {
             bytes = in.readAllBytes();
