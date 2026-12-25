@@ -67,7 +67,7 @@ public abstract class NodeBase {
     }
 
     /** Writes the value on the element now (unless it is still {@code unset}) and on every change. */
-    final <T> void web_mirror(ObservableValue<T> value, T unset, BiConsumer<JSObject, T> write) {
+    protected final <T> void web_mirror(ObservableValue<T> value, T unset, BiConsumer<JSObject, T> write) {
         if (kept == null) kept = new ArrayList<>(2);
         kept.add(value);
         web_whenShown(el -> {

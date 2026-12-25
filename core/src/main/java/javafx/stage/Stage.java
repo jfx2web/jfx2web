@@ -12,6 +12,9 @@ import javafx.beans.property.*;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
+import jfx2web.Waiting;
+import org.teavm.interop.Async;
+import org.teavm.interop.AsyncCallback;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSObject;
 
@@ -47,6 +50,7 @@ public class Stage extends StageState {
         web_y.addListener(o -> place());
         web_width.addListener(o -> size());
         web_height.addListener(o -> size());
+        for (var limit : new DoubleProperty[] {web_minWidth, web_minHeight, web_maxWidth, web_maxHeight}) limit.addListener(o -> limits());
         web_iconified.addListener((o, was, now) -> { if (box != null) StageWindow.roll(box, now, web_decorated()); });
         web_resizable.addListener((o, was, now) -> { if (box != null) StageWindow.resizable(box, now && web_decorated()); });
         web_opacity.addListener(o -> fade());
@@ -77,6 +81,8 @@ public class Stage extends StageState {
         // asked for before there was a window
         if (box != null && web_fullScreen.get() && !StageWindow.isFull(box)) StageWindow.fullScreen(box, true);
         web_shows(true);
+        observe();
+        limits();
         web_tell(WindowEvent.WINDOW_SHOWN);
     }
 
@@ -117,6 +123,49 @@ public class Stage extends StageState {
         if (box != null) StageWindow.remove(box);
         if (page && host != null) Dom.remove(host);
     }
+
+    private void limits() { if (box != null) StageWindow.limits(box, web_minWidth.get(), web_minHeight.get(), web_maxWidth.get(), web_maxHeight.get()); }
+
+    /** Shows the stage and waits until it is closed, while the page lives on. */
+    public void showAndWait() {
+        if (!Waiting.possible()) throw new IllegalStateException("showAndWait waits only in an action, a runLater or start(): use show() and setOnHidden here");
+        show();
+        Waiting.begin();
+        awaitClose();
+        Waiting.end();
+    }
+
+    @Async private native void awaitClose();
+
+    private void awaitClose(AsyncCallback<Void> done) {
+        var gone = new javafx.beans.value.ChangeListener<Boolean>() {
+            // resumed from a timer: a thread cannot be resumed from inside another one
+            @Override public void changed(javafx.beans.value.ObservableValue<? extends Boolean> o, Boolean was, Boolean now) {
+                showingProperty().removeListener(this);
+                Waiting.later(() -> done.complete(null));
+            }
+        };
+        showingProperty().addListener(gone);
+    }
+
+    private ReadOnlyDoubleWrapper seenWidth, seenHeight;
+
+    private void measure() {
+        if (seenWidth != null) return;
+        seenWidth = new ReadOnlyDoubleWrapper(this, "width", getWidth());
+        seenHeight = new ReadOnlyDoubleWrapper(this, "height", getHeight());
+        if (isShowing()) observe();
+    }
+
+    private void observe() {
+        if (seenWidth != null) Js.observeSize(box != null ? box : host, (w, h) -> {
+            seenWidth.set(w);
+            seenHeight.set(h);
+        });
+    }
+
+    @Override public ReadOnlyDoubleProperty widthProperty() { measure(); return seenWidth.getReadOnlyProperty(); }
+    @Override public ReadOnlyDoubleProperty heightProperty() { measure(); return seenHeight.getReadOnlyProperty(); }
 
     /** Takes the window, or the page's scene, out of the page; {@link #show} puts it back. */
     public void close() {

@@ -50,6 +50,9 @@ public final class StageWindow {
     @JSBody(params = {"box", "w", "h"}, script = "if (w > 0) box.style.width = w + 'px'; if (h > 0) box.style.height = h + 'px';")
     public static native void size(JSObject box, double w, double h);
 
+    @JSBody(params = {"box", "minW", "minH", "maxW", "maxH"}, script = "var s = box.style, px = function (v, none) { return v > 0 && v < 1e7 ? v + 'px' : none; }; s.minWidth = px(minW, ''); s.minHeight = px(minH, ''); s.maxWidth = 'min(100vw, ' + px(maxW, '100vw') + ')'; s.maxHeight = 'min(100vh, ' + px(maxH, '100vh') + ')';")
+    public static native void limits(JSObject box, double minW, double minH, double maxW, double maxH);
+
     /** Rolled up to its title bar, which brings it back. */
     @JSBody(params = {"box", "on", "bar"}, script = "var head = box.children[0]; box.children[1].style.display = on ? 'none' : 'grid'; head.style.display = on || bar ? 'flex' : 'none'; "
         + "head.ondblclick = on ? function () { box.children[1].style.display = 'grid'; head.style.display = bar ? 'flex' : 'none'; } : null;")

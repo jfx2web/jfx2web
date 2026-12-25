@@ -1,5 +1,7 @@
 package javafx.scene.layout;
 
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.BooleanProperty;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import jfx2web.Bind;
@@ -93,6 +95,31 @@ public class Region extends RegionLayout {
         }));
     }
 
+    private ObjectProperty<Background> background;
+    private ObjectProperty<Border> border;
+
+    /** Instead of what the stylesheet paints; null gives that back. */
+    public final ObjectProperty<Background> backgroundProperty() {
+        if (background == null) {
+            background = new SimpleObjectProperty<>(this, "background");
+            web_mirror(background, null, (el, v) -> { if (v == null) Background.web_clear(el); else v.web_paint(el); });
+        }
+        return background;
+    }
+    public final Background getBackground() { return background == null ? null : background.get(); }
+    public final void setBackground(Background value) { backgroundProperty().set(value); }
+
+    /** Instead of the stylesheet's border; as in JavaFX it takes room inside the region. */
+    public final ObjectProperty<Border> borderProperty() {
+        if (border == null) {
+            border = new SimpleObjectProperty<>(this, "border");
+            web_mirror(border, null, (el, v) -> { if (v == null) Border.web_clear(el); else v.web_paint(el); });
+        }
+        return border;
+    }
+    public final Border getBorder() { return border == null ? null : border.get(); }
+    public final void setBorder(Border value) { borderProperty().set(value); }
+
     public void setMinSize(double width, double height) { setMinWidth(width); setMinHeight(height); }
     public void setPrefSize(double width, double height) { setPrefWidth(width); setPrefHeight(height); }
     public void setMaxSize(double width, double height) { setMaxWidth(width); setMaxHeight(height); }
@@ -118,4 +145,18 @@ public class Region extends RegionLayout {
     public final DoubleProperty maxHeightProperty() { return maxHeight; }
     public final double getMaxHeight() { return maxHeight.get(); }
     public final void setMaxHeight(double value) { maxHeight.set(value); }
+
+    private BooleanProperty snapToPixel, cacheShape;
+
+    /** Accepted and without effect: the browser puts boxes on whole pixels itself. */
+    public final BooleanProperty snapToPixelProperty() { return snapToPixel == null ? snapToPixel = new SimpleBooleanProperty(this, "snapToPixel", true) : snapToPixel; }
+    public final boolean isSnapToPixel() { return snapToPixel == null || snapToPixel.get(); }
+    public final void setSnapToPixel(boolean value) { snapToPixelProperty().set(value); }
+    /** Accepted and without effect. */
+    public final BooleanProperty cacheShapeProperty() { return cacheShape == null ? cacheShape = new SimpleBooleanProperty(this, "cacheShape", true) : cacheShape; }
+    public final boolean isCacheShape() { return cacheShape == null || cacheShape.get(); }
+    public final void setCacheShape(boolean value) { cacheShapeProperty().set(value); }
+    protected double snapSpace(double v) { return isSnapToPixel() ? Math.round(v) : v; }
+    protected double snapSize(double v) { return isSnapToPixel() ? Math.ceil(v) : v; }
+    protected double snapPosition(double v) { return isSnapToPixel() ? Math.round(v) : v; }
 }

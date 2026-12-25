@@ -42,6 +42,11 @@ public final class Font {
     public static Font font(String family, FontWeight weight, FontPosture posture, double size) { return new Font(family, size, weight, posture); }
     public static Font getDefault() { return new Font(12); }
 
+    /** A font file of the app's, by its address or its bytes. The answer has the family that is written in the file; null when it is no font. */
+    public static Font loadFont(String url, double size) { return loaded(jfx2web.FontFiles.load(jfx2web.Resources.stream(Font.class, url.contains(":") || url.startsWith("/") ? url : "/" + url)), size); }
+    public static Font loadFont(java.io.InputStream in, double size) { return loaded(jfx2web.FontFiles.load(in), size); }
+    private static Font loaded(String family, double size) { return family == null ? null : new Font(family, size, null, null); }
+
     public double getSize() { return web_size; }
     public String getFamily() { return web_family; }
     public String getStyle() {

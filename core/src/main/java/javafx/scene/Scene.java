@@ -93,6 +93,7 @@ public class Scene implements NodeEvents {
         if (web_host != null) return;
         web_host = el;
         if (fill != null) paint();
+        if (cursor != null) point();
         web_follow(stylesheets);
         // on the html element: after the scene's own handlers (body), before the default and cancel buttons (document)
         Js.listen(Js.documentElement(), "keydown", false, this::accelerate);
@@ -108,6 +109,20 @@ public class Scene implements NodeEvents {
     }
 
     public final Paint getFill() { return fill; }
+
+    private ObjectProperty<Cursor> cursor;
+
+    public final ObjectProperty<Cursor> cursorProperty() {
+        if (cursor == null) {
+            cursor = new SimpleObjectProperty<>(this, "cursor");
+            cursor.addListener(o -> point());
+
+        }
+        return cursor;
+    }
+    public final Cursor getCursor() { return cursor == null ? null : cursor.get(); }
+    public final void setCursor(Cursor value) { cursorProperty().set(value); }
+    private void point() { if (web_host != null) Dom.style(web_host, "cursor", getCursor() == null ? null : getCursor().web_css); }
 
     private void paint() { Dom.style(web_host, "background", fill instanceof Color c ? c.web_css() : null); }
 

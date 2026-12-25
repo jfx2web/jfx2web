@@ -1,5 +1,12 @@
 package javafx.scene;
 
+import javafx.geometry.Point2D;
+import javafx.geometry.Bounds;
+import javafx.geometry.BoundingBox;
+import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.BooleanProperty;
 import javafx.scene.layout.Priority;
 import jfx2web.Bind;
 import jfx2web.Constraints;
@@ -110,4 +117,43 @@ public abstract class Node extends NodeStates implements NodeDragEvents {
     public final boolean isManaged() { return managed.get(); }
     public final void setManaged(boolean value) { managed.set(value); }
     public final ObservableList<String> getStyleClass() { return styleClass; }
+
+    private BooleanProperty pickOnBounds;
+    private DoubleProperty viewOrder;
+
+    /** Accepted and without effect: the browser finds what is under the mouse by its own rules. */
+    public final BooleanProperty pickOnBoundsProperty() { return pickOnBounds == null ? pickOnBounds = new SimpleBooleanProperty(this, "pickOnBounds") : pickOnBounds; }
+    public final boolean isPickOnBounds() { return pickOnBounds != null && pickOnBounds.get(); }
+    public final void setPickOnBounds(boolean value) { pickOnBoundsProperty().set(value); }
+
+    /** Among its siblings: a lower one is drawn above a higher one. */
+    public final DoubleProperty viewOrderProperty() {
+        if (viewOrder == null) {
+            viewOrder = new SimpleDoubleProperty(this, "viewOrder");
+            web_mirror(viewOrder, 0.0, (el, v) -> Dom.style(el, "z-index", String.valueOf(-Math.round(v.doubleValue()))));
+        }
+        return viewOrder;
+    }
+    public final double getViewOrder() { return viewOrder == null ? 0 : viewOrder.get(); }
+    public final void setViewOrder(double value) { viewOrderProperty().set(value); }
+
+    /** By the node's box: a round shape counts with its corners. */
+    public boolean contains(double x, double y) { return getLayoutBounds().contains(x, y); }
+    public boolean contains(Point2D p) { return contains(p.getX(), p.getY()); }
+    public boolean intersects(double x, double y, double width, double height) { return getLayoutBounds().intersects(x, y, width, height); }
+    public boolean intersects(Bounds b) { return getLayoutBounds().intersects(b); }
+
+    public Bounds sceneToLocal(Bounds b) {
+        var at = sceneToLocal(b.getMinX(), b.getMinY());
+        return new BoundingBox(at.getX(), at.getY(), b.getWidth(), b.getHeight());
+    }
+    public Bounds screenToLocal(Bounds b) { return sceneToLocal(b); }
+    public Point2D localToParent(double x, double y) { return new Point2D(x + parentX(), y + parentY()); }
+    public Point2D localToParent(Point2D p) { return localToParent(p.getX(), p.getY()); }
+    public Bounds localToParent(Bounds b) { return new BoundingBox(b.getMinX() + parentX(), b.getMinY() + parentY(), b.getWidth(), b.getHeight()); }
+    public Point2D parentToLocal(double x, double y) { return new Point2D(x - parentX(), y - parentY()); }
+    public Point2D parentToLocal(Point2D p) { return parentToLocal(p.getX(), p.getY()); }
+    public Bounds parentToLocal(Bounds b) { return new BoundingBox(b.getMinX() - parentX(), b.getMinY() - parentY(), b.getWidth(), b.getHeight()); }
+    private double parentX() { return getBoundsInParent().getMinX() - getLayoutBounds().getMinX(); }
+    private double parentY() { return getBoundsInParent().getMinY() - getLayoutBounds().getMinY(); }
 }

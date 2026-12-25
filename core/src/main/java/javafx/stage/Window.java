@@ -50,6 +50,11 @@ public abstract class Window {
     public final void setY(double value) { web_y.set(value); }
     public final void setWidth(double value) { web_width.set(value); }
     public final void setHeight(double value) { web_height.set(value); }
+    /** A stage follows the user's resizing; the others say what was set. */
+    public ReadOnlyDoubleProperty widthProperty() { return web_width; }
+    public ReadOnlyDoubleProperty heightProperty() { return web_height; }
+    public ReadOnlyDoubleProperty xProperty() { return web_x; }
+    public ReadOnlyDoubleProperty yProperty() { return web_y; }
     public final DoubleProperty opacityProperty() { return web_opacity; }
     public final double getOpacity() { return web_opacity.get(); }
     public final void setOpacity(double value) { web_opacity.set(value); }

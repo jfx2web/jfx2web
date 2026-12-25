@@ -11,6 +11,9 @@ public abstract class Paint {
     /** The value of fill or stroke inside this svg element; a gradient adds its definition to it. */
     public abstract String web_svg(JSObject svg);
 
+    /** As a colour or an image of CSS. */
+    public abstract String web_css();
+
     /** The canvas fillStyle or strokeStyle for something with these bounds. */
     public abstract Object web_canvas(JSObject context, double x, double y, double width, double height);
 

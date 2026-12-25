@@ -26,8 +26,21 @@ public final class Waiting {
         };
     }
 
+    /** Around an application's start, which the page runs in a thread already. */
+    public static void start(Runnable starting) {
+        prepare();
+        inThread = starter != null;
+        try { starting.run(); } finally { inThread = false; }
+    }
+
+    /** Calls allow() in a page whose code reaches a showAndWait, and is nothing in others: the build writes it (the artifact jfx2web, WaitingPlugin). */
+    private static native void prepare();
+
     /** Whether the code that asks may wait: it runs in an action, and the page has allowed it. */
     public static boolean possible() { return inThread; }
+
+    /** To wake one that waits: from a timer and in no thread, for a thread cannot be resumed from inside another one. */
+    public static void later(Runnable action) { org.teavm.jso.browser.Window.setTimeout(action::run, 0); }
 
     /** Around a wait: other events that come meanwhile are not in this thread. */
     public static void begin() { inThread = false; }
