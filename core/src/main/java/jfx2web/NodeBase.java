@@ -1,5 +1,10 @@
 package jfx2web;
 
+import javafx.geometry.Point2D;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -14,10 +19,10 @@ import org.teavm.jso.JSObject;
 
 /** Where a node is: its element, its parent and scene, and what waits for the element. Nothing here is made before it is used. */
 public abstract class NodeBase {
-    JSObject element;
+    public JSObject web_element;
     /** The parent whose children list holds this node, shown or not. */
-    Parent owner;
-    Scene scene;
+    public Parent web_owner;
+    public Scene web_scene;
     /** What to do once the element exists. */
     List<Consumer<JSObject>> pending;
     /** JavaFX listens weakly: what follows a property is kept here. */
@@ -29,17 +34,17 @@ public abstract class NodeBase {
     NodeBase() { }
 
     /** An action of this node: to the handlers added here and further up, then to its own onAction. */
-    protected final void act(EventHandler<ActionEvent> onAction) {
-        if (self().isDisable()) return;
+    protected final void web_act(EventHandler<ActionEvent> onAction) {
+        if (web_self().isDisable()) return;
         var event = new ActionEvent(this, null);
-        if (bubble != null) bubble.fire(self(), event);
+        if (bubble != null) bubble.fire(web_self(), event);
         if (onAction != null) onAction.handle(event);
     }
 
-    final Node self() { return (Node) this; }
+    public final Node web_self() { return (Node) this; }
 
-    final void attached(JSObject el) {
-        element = el;
+    public final void web_attached(JSObject el) {
+        web_element = el;
         if (pending == null) return;
         var now = pending;
         pending = null;
@@ -47,35 +52,35 @@ public abstract class NodeBase {
     }
 
     /** The live element of this node; null until the node is first shown. */
-    public final JSObject element() { return element; }
+    public final JSObject web_element() { return web_element; }
 
     /** After this node's size has changed, on the next frame, so that the action may change sizes itself. One action a node. */
-    protected final void whenResized(Runnable action) { whenShown(el -> Layouts.onSize(el, "resized", action::run)); }
+    protected final void web_whenResized(Runnable action) { web_whenShown(el -> Layouts.onSize(el, "resized", action::run)); }
 
     /** Runs the action with the element: now, or as soon as the node is shown. For what no binding does, such as handing the element to a JavaScript library. */
-    public final void whenShown(Consumer<JSObject> action) {
-        if (element != null) { action.accept(element); return; }
+    public final void web_whenShown(Consumer<JSObject> action) {
+        if (web_element != null) { action.accept(web_element); return; }
         if (pending == null) pending = new ArrayList<>(2);
         pending.add(action);
     }
 
     /** Writes the value on the element now (unless it is still {@code unset}) and on every change. */
-    final <T> void mirror(ObservableValue<T> value, T unset, BiConsumer<JSObject, T> write) {
+    final <T> void web_mirror(ObservableValue<T> value, T unset, BiConsumer<JSObject, T> write) {
         if (kept == null) kept = new ArrayList<>(2);
         kept.add(value);
-        whenShown(el -> {
+        web_whenShown(el -> {
             var now = value.getValue();
             if (!Objects.equals(now, unset)) write.accept(el, now);
         });
-        value.addListener((o, was, now) -> { if (element != null) write.accept(element, now); });
+        value.addListener((o, was, now) -> { if (web_element != null) write.accept(web_element, now); });
     }
 
-    public final Parent getParent() { return owner; }
+    public final Parent getParent() { return web_owner; }
 
     public final Scene getScene() {
-        var n = self();
-        while (n.owner != null) n = n.owner;
-        return n.scene;
+        var n = web_self();
+        while (n.web_owner != null) n = n.web_owner;
+        return n.web_scene;
     }
 
     /** The first node below this one (or this one) matching {@code .styleClass} or {@code #id}. Other selectors are refused. */
@@ -88,21 +93,21 @@ public abstract class NodeBase {
         var found = new LinkedHashSet<Node>();
         if (selector.length() < 2 || (selector.charAt(0) != '.' && selector.charAt(0) != '#') || selector.indexOf(' ') >= 0)
             throw new IllegalArgumentException("lookup takes one .styleClass or #id here: " + selector);
-        collect(self(), selector.charAt(0) == '#', selector.substring(1), found);
+        collect(web_self(), selector.charAt(0) == '#', selector.substring(1), found);
         return found;
     }
 
     private static void collect(Node n, boolean byId, String name, Set<Node> into) {
         if (byId ? name.equals(n.getId()) : n.getStyleClass().contains(name)) into.add(n);
-        if (n instanceof Parent p) for (var child : p.inside()) collect(child, byId, name, into);
+        if (n instanceof Parent p) for (var child : p.web_inside()) collect(child, byId, name, into);
     }
 
     /** The deepest node at or below this one whose element holds the DOM target. */
-    final Node deepest(JSObject target) {
-        var n = self();
+    public final Node web_deepest(JSObject target) {
+        var n = web_self();
         for (var down = true; down;) {
             down = false;
-            if (n instanceof Parent p) for (var child : p.inside()) if (child.element != null && Js.contains(child.element, target)) {
+            if (n instanceof Parent p) for (var child : p.web_inside()) if (child.web_element != null && Js.contains(child.web_element, target)) {
                 n = child;
                 down = true;
                 break;
@@ -115,9 +120,9 @@ public abstract class NodeBase {
     public void toBack() { reorder(false); }
 
     private void reorder(boolean front) {
-        if (owner == null) return;
-        var list = owner.children;
-        var node = self();
+        if (web_owner == null) return;
+        var list = web_owner.web_children;
+        var node = web_self();
         if (list.get(front ? list.size() - 1 : 0) == node) return;
         var focused = Js.activeElement();
         list.remove(node);
@@ -127,14 +132,14 @@ public abstract class NodeBase {
     }
 
     public Point2D localToScene(double x, double y) {
-        if (element == null) return new Point2D(x, y);
-        var r = Js.rect(element);
+        if (web_element == null) return new Point2D(x, y);
+        var r = Js.rect(web_element);
         return new Point2D(r.getX() + x, r.getY() + y);
     }
 
     public Point2D sceneToLocal(double x, double y) {
-        if (element == null) return new Point2D(x, y);
-        var r = Js.rect(element);
+        if (web_element == null) return new Point2D(x, y);
+        var r = Js.rect(web_element);
         return new Point2D(x - r.getX(), y - r.getY());
     }
 }

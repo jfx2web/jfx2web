@@ -63,7 +63,7 @@ public final class Bind {
     }
 
     /** As {@link #style}, but a null value leaves the property alone until a value has been written, so it keeps what the element already has. */
-    static Binding styleIfSet(String property, ObservableValue<?> value) {
+    public static Binding styleIfSet(String property, ObservableValue<?> value) {
         var wrote = new boolean[1];
         return new Binding("style:" + property, value, (el, v) -> {
             if (v == null && !wrote[0]) return;

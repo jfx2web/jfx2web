@@ -1,5 +1,9 @@
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.Scene;
+import javafx.scene.input.InputEvent;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,7 +20,7 @@ import org.teavm.jso.JSObject;
 
 /** The handlers and filters of one node or scene, and the DOM listeners that feed them. */
 public final class Handlers {
-    final EventTarget owner;
+    public final EventTarget owner;
     /** Null for a scene. */
     final Node node;
     private final Consumer<Consumer<JSObject>> shown;
@@ -24,7 +28,7 @@ public final class Handlers {
     private final Map<EventType<?>, ObjectProperty<?>> properties = new HashMap<>();
     private final List<String> wired = new ArrayList<>();
 
-    Handlers(EventTarget owner, Node node, Consumer<Consumer<JSObject>> shown) {
+    public Handlers(EventTarget owner, Node node, Consumer<Consumer<JSObject>> shown) {
         this.owner = owner;
         this.node = node;
         this.shown = shown;
@@ -57,7 +61,7 @@ public final class Handlers {
     }
 
     /** One DOM listener per name and phase; {@code make} gives the JavaFX event, or null when this one is not ours. */
-    void listen(String name, boolean capture, BiFunction<JSObject, JsEvent, Event> make) {
+    public void listen(String name, boolean capture, BiFunction<JSObject, JsEvent, Event> make) {
         var key = capture ? name + " capture" : name;
         if (wired.contains(key)) return;
         wired.add(key);
@@ -66,11 +70,11 @@ public final class Handlers {
             var event = make.apply(el, e);
             if (event == null) return;
             deliver(event, capture);
-            if (event instanceof InputEvent input) input.after(e);
+            if (event instanceof InputEvent input) input.web_after(e);
         }));
     }
 
-    void element(Consumer<JSObject> action) { shown.accept(action); }
+    public void element(Consumer<JSObject> action) { shown.accept(action); }
 
     private boolean disabled() {
         for (var n = node; n != null; n = n.getParent()) if (n.isDisable()) return true;
@@ -90,9 +94,9 @@ public final class Handlers {
     }
 
     /** The innermost node the DOM event happened on. */
-    EventTarget target(JSObject dom) {
-        if (node != null) return node.deepest(dom);
+    public EventTarget target(JSObject dom) {
+        if (node != null) return node.web_deepest(dom);
         var root = ((Scene) owner).getRoot();
-        return root.element != null && Js.contains(root.element, dom) ? root.deepest(dom) : owner;
+        return root.web_element != null && Js.contains(root.web_element, dom) ? root.web_deepest(dom) : owner;
     }
 }

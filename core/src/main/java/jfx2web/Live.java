@@ -1,5 +1,8 @@
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.Scene;
+
 import java.util.ArrayList;
 import java.util.List;
 import luvtea.DomRenderer;
@@ -25,11 +28,11 @@ public final class Live {
         SHOWING.add(root);
         var host = HTMLDocument.current().getElementById(elementId);
         Dom.word(host, "class", "root", true);
-        DomRenderer.render(host, root.fragment());
+        DomRenderer.render(host, root.web_fragment());
     }
 
     /** Shows a scene inside the element with this id, instead of a stage. */
-    public static void mount(String elementId, Scene scene) { scene.show(elementId); }
+    public static void mount(String elementId, Scene scene) { scene.web_show(elementId); }
 
     /** Shows a plain luvml tree (with {@link Bind} bindings in it) inside an element. */
     public static void mount(org.teavm.jso.dom.xml.Node parent, Frag_I<?> tree) {
@@ -39,9 +42,9 @@ public final class Live {
 
     /** The live element of a node, made now if the node was never shown, for a component that puts it into the page itself. A {@link Slot} does it by itself. */
     public static JSObject create(Node node) {
-        if (node.element != null) return node.element;
+        if (node.web_element != null) return node.web_element;
         var holder = HTMLDocument.current().createElement("div");
-        DomRenderer.render(holder, node.fragment());
+        DomRenderer.render(holder, node.web_fragment());
         return holder.getFirstChild();
     }
 }

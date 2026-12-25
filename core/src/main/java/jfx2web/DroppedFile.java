@@ -9,7 +9,7 @@ import org.teavm.jso.JSObject;
 public final class DroppedFile {
     private final JsFile file;
 
-    DroppedFile(JsFile file) { this.file = file; }
+    public DroppedFile(JsFile file) { this.file = file; }
 
     public String getName() { return file.getName(); }
     public long length() { return (long) file.getSize(); }

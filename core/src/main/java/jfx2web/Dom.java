@@ -56,10 +56,10 @@ public final class Dom {
 
     /** Expando field on elements: __luvb, the names already bound. */
     @JSBody(params = {"el", "n"}, script = "return !!(el.__luvb && el.__luvb[n]);")
-    static native boolean bound(JSObject el, String n);
+    public static native boolean bound(JSObject el, String n);
 
     @JSBody(params = {"el", "n"}, script = "(el.__luvb || (el.__luvb = {}))[n] = true;")
-    static native void markBound(JSObject el, String n);
+    public static native void markBound(JSObject el, String n);
 
     /** The theme's style element, first in the head so that the page's own sheets come after it. */
     @JSBody(params = {"css", "fresh"}, script = "var s = document.getElementById('luvsfx'); if (!s) { s = document.createElement('style'); s.id = 'luvsfx'; "

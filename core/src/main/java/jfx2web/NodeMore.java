@@ -1,5 +1,9 @@
 package jfx2web;
 
+import javafx.scene.CacheHint;
+import javafx.scene.Node;
+import javafx.scene.effect.BlendMode;
+
 import javafx.beans.InvalidationListener;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.ObjectProperty;
@@ -25,7 +29,7 @@ public abstract class NodeMore extends NodeLayout {
     public final BooleanProperty mouseTransparentProperty() {
         if (mouseTransparent == null) {
             mouseTransparent = new SimpleBooleanProperty(this, "mouseTransparent", false);
-            mirror(mouseTransparent, false, (el, v) -> Dom.style(el, "pointer-events", v ? "none" : null));
+            web_mirror(mouseTransparent, false, (el, v) -> Dom.style(el, "pointer-events", v ? "none" : null));
         }
         return mouseTransparent;
     }
@@ -36,7 +40,7 @@ public abstract class NodeMore extends NodeLayout {
     public final StringProperty accessibleTextProperty() {
         if (accessibleText == null) {
             accessibleText = new SimpleStringProperty(this, "accessibleText");
-            mirror(accessibleText, null, (el, v) -> Dom.attr(el, "aria-label", v));
+            web_mirror(accessibleText, null, (el, v) -> Dom.attr(el, "aria-label", v));
         }
         return accessibleText;
     }
@@ -47,7 +51,7 @@ public abstract class NodeMore extends NodeLayout {
     public final ObjectProperty<BlendMode> blendModeProperty() {
         if (blendMode == null) {
             blendMode = new SimpleObjectProperty<>(this, "blendMode");
-            mirror(blendMode, null, (el, v) -> Dom.style(el, "mix-blend-mode", v == null ? null : v.css));
+            web_mirror(blendMode, null, (el, v) -> Dom.style(el, "mix-blend-mode", v == null ? null : v.web_css));
         }
         return blendMode;
     }
@@ -59,24 +63,24 @@ public abstract class NodeMore extends NodeLayout {
     public final ObjectProperty<Node> clipProperty() {
         if (clip == null) {
             clip = new SimpleObjectProperty<>(this, "clip");
-            reclip = o -> { if (element != null) applyClip(element); };
+            reclip = o -> { if (web_element != null) applyClip(web_element); };
             clip.addListener((o, was, now) -> {
-                if (was != null) was.watchOutline(reclip, false);
-                if (now != null) now.watchOutline(reclip, true);
+                if (was != null) was.web_watchOutline(reclip, false);
+                if (now != null) now.web_watchOutline(reclip, true);
                 reclip.invalidated(o);
             });
-            whenShown(this::applyClip);
+            web_whenShown(this::applyClip);
         }
         return clip;
     }
 
     /** Its outline as a CSS clip-path for a node whose own coordinates begin at (originX, originY) of its element. */
-    protected String clipPath(double originX, double originY) { throw new UnsupportedOperationException("a clip is a shape here"); }
+    protected String web_clipPath(double originX, double originY) { throw new UnsupportedOperationException("a clip is a shape here"); }
 
     /** Tells the listener whenever that outline changes. */
-    protected void watchOutline(javafx.beans.InvalidationListener listener, boolean on) { }
+    protected void web_watchOutline(javafx.beans.InvalidationListener listener, boolean on) { }
 
-    private void applyClip(JSObject el) { Dom.style(el, "clip-path", clip.get() == null ? null : clip.get().clipPath(self().originX(), self().originY())); }
+    private void applyClip(JSObject el) { Dom.style(el, "clip-path", clip.get() == null ? null : clip.get().web_clipPath(web_self().web_originX(), web_self().web_originY())); }
 
     public final Node getClip() { return clip == null ? null : clip.get(); }
     public final void setClip(Node value) { clipProperty().set(value); }

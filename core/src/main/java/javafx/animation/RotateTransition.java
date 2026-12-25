@@ -1,0 +1,35 @@
+package javafx.animation;
+
+import javafx.scene.Node;
+
+import javafx.util.Duration;
+
+/** Rotation, in degrees. */
+public final class RotateTransition extends Transition {
+    private double fromAngle = Double.NaN, toAngle = Double.NaN, byAngle;
+    private double start, end;
+
+    public RotateTransition() { }
+    public RotateTransition(Duration duration) { setDuration(duration); }
+
+    public RotateTransition(Duration duration, Node node) {
+        this(duration);
+        setNode(node);
+    }
+
+    @Override
+    protected void web_prepare(Node inherited) {
+        super.web_prepare(inherited);
+        start = web_start(fromAngle, web_target.getRotate());
+        end = web_end(start, toAngle, byAngle);
+    }
+
+    @Override protected void interpolate(double f) { web_target.setRotate(start + (end - start) * f); }
+
+    public double getFromAngle() { return fromAngle; }
+    public void setFromAngle(double v) { fromAngle = v; }
+    public double getToAngle() { return toAngle; }
+    public void setToAngle(double v) { toAngle = v; }
+    public double getByAngle() { return byAngle; }
+    public void setByAngle(double v) { byAngle = v; }
+}

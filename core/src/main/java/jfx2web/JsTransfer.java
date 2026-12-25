@@ -4,7 +4,7 @@ import org.teavm.jso.JSObject;
 import org.teavm.jso.JSProperty;
 
 /** A drag's DataTransfer. */
-interface JsTransfer extends JSObject {
+public interface JsTransfer extends JSObject {
     String getData(String type);
     void setData(String type, String value);
     @JSProperty String getDropEffect();

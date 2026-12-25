@@ -1,5 +1,8 @@
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.transform.Transform;
+
 import java.util.ArrayList;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
@@ -15,19 +18,19 @@ final class Transforms {
         this.node = node;
         list.addListener((ListChangeListener<Transform>) c -> {
             while (c.next()) {
-                for (var gone : c.getRemoved()) gone.unfollow(changed);
-                for (var added : c.getAddedSubList()) added.follow(changed);
+                for (var gone : c.getRemoved()) gone.web_unfollow(changed);
+                for (var added : c.getAddedSubList()) added.web_follow(changed);
             }
             apply();
         });
-        node.whenShown(el -> apply());
+        node.web_whenShown(el -> apply());
     }
 
     /** Also after a shape was drawn again: its coordinates may begin elsewhere. */
     final void apply() {
-        if (node.element == null) return;
+        if (node.web_element == null) return;
         var css = "";
-        for (var transform : list) css += transform.css() + " ";
-        Looks.transforms(node.element, css, node.originX(), node.originY());
+        for (var transform : list) css += transform.web_css() + " ";
+        Looks.transforms(node.web_element, css, node.web_originX(), node.web_originY());
     }
 }

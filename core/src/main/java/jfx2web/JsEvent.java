@@ -4,7 +4,7 @@ import org.teavm.jso.JSObject;
 import org.teavm.jso.JSProperty;
 
 /** A DOM event: mouse, key, wheel and drag events share this view. */
-interface JsEvent extends JSObject {
+public interface JsEvent extends JSObject {
     @JSProperty JSObject getTarget();
     @JSProperty JSObject getRelatedTarget();
     @JSProperty double getClientX();

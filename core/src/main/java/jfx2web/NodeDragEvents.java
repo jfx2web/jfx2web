@@ -1,5 +1,11 @@
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.input.DragEvent;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.input.TransferMode;
+
 import javafx.beans.property.ObjectProperty;
 import javafx.event.EventHandler;
 
@@ -8,22 +14,22 @@ public interface NodeDragEvents extends NodeEvents {
     /** For the onDragDetected handler: what the returned dragboard is given is what is dragged. */
     default Dragboard startDragAndDrop(TransferMode... modes) { return Drag.start((Node) this, modes); }
 
-    default ObjectProperty<EventHandler<? super MouseEvent>> onDragDetectedProperty() { return handlers().property(DragDetected.TYPE); }
+    default ObjectProperty<EventHandler<? super MouseEvent>> onDragDetectedProperty() { return web_handlers().property(DragDetected.TYPE); }
     default EventHandler<? super MouseEvent> getOnDragDetected() { return onDragDetectedProperty().get(); }
     default void setOnDragDetected(EventHandler<? super MouseEvent> h) { onDragDetectedProperty().set(h); }
-    default ObjectProperty<EventHandler<? super DragEvent>> onDragOverProperty() { return handlers().property(DragEvent.DRAG_OVER); }
+    default ObjectProperty<EventHandler<? super DragEvent>> onDragOverProperty() { return web_handlers().property(DragEvent.DRAG_OVER); }
     default EventHandler<? super DragEvent> getOnDragOver() { return onDragOverProperty().get(); }
     default void setOnDragOver(EventHandler<? super DragEvent> h) { onDragOverProperty().set(h); }
-    default ObjectProperty<EventHandler<? super DragEvent>> onDragEnteredProperty() { return handlers().property(DragEvent.DRAG_ENTERED); }
+    default ObjectProperty<EventHandler<? super DragEvent>> onDragEnteredProperty() { return web_handlers().property(DragEvent.DRAG_ENTERED); }
     default EventHandler<? super DragEvent> getOnDragEntered() { return onDragEnteredProperty().get(); }
     default void setOnDragEntered(EventHandler<? super DragEvent> h) { onDragEnteredProperty().set(h); }
-    default ObjectProperty<EventHandler<? super DragEvent>> onDragExitedProperty() { return handlers().property(DragEvent.DRAG_EXITED); }
+    default ObjectProperty<EventHandler<? super DragEvent>> onDragExitedProperty() { return web_handlers().property(DragEvent.DRAG_EXITED); }
     default EventHandler<? super DragEvent> getOnDragExited() { return onDragExitedProperty().get(); }
     default void setOnDragExited(EventHandler<? super DragEvent> h) { onDragExitedProperty().set(h); }
-    default ObjectProperty<EventHandler<? super DragEvent>> onDragDroppedProperty() { return handlers().property(DragEvent.DRAG_DROPPED); }
+    default ObjectProperty<EventHandler<? super DragEvent>> onDragDroppedProperty() { return web_handlers().property(DragEvent.DRAG_DROPPED); }
     default EventHandler<? super DragEvent> getOnDragDropped() { return onDragDroppedProperty().get(); }
     default void setOnDragDropped(EventHandler<? super DragEvent> h) { onDragDroppedProperty().set(h); }
-    default ObjectProperty<EventHandler<? super DragEvent>> onDragDoneProperty() { return handlers().property(DragEvent.DRAG_DONE); }
+    default ObjectProperty<EventHandler<? super DragEvent>> onDragDoneProperty() { return web_handlers().property(DragEvent.DRAG_DONE); }
     default EventHandler<? super DragEvent> getOnDragDone() { return onDragDoneProperty().get(); }
     default void setOnDragDone(EventHandler<? super DragEvent> h) { onDragDoneProperty().set(h); }
 }

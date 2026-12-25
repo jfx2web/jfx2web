@@ -1,5 +1,7 @@
 package jfx2web;
 
+import javafx.geometry.Bounds;
+
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 
@@ -9,40 +11,40 @@ import javafx.beans.property.SimpleBooleanProperty;
  */
 public abstract class NodeLayout extends NodeBase {
     /** Set by resize: the parent no longer chooses the size. */
-    boolean sizedByJava;
+    public boolean web_sizedByJava;
 
     NodeLayout() { }
 
     /** Where the drawn bounds begin in the node's own coordinates (shapes and groups; 0 for the others). */
-    double originX() { return 0; }
-    double originY() { return 0; }
+    public double web_originX() { return 0; }
+    public double web_originY() { return 0; }
 
     /** Whether it draws itself at a size of its own, which no parent changes: shapes, texts, pictures. */
-    boolean drawsItself() { return false; }
+    public boolean web_drawsItself() { return false; }
 
-    double measuredWidth() {
-        return element == null ? 0 : Layouts.width(element);
+    public double web_measuredWidth() {
+        return web_element == null ? 0 : Layouts.width(web_element);
     }
 
-    double measuredHeight() {
-        return element == null ? 0 : Layouts.height(element);
+    public double web_measuredHeight() {
+        return web_element == null ? 0 : Layouts.height(web_element);
     }
 
     /** Without transforms, clip and effect. */
-    public Bounds getLayoutBounds() { return new Bounds(originX(), originY(), measuredWidth(), measuredHeight()); }
+    public Bounds getLayoutBounds() { return new Bounds(web_originX(), web_originY(), web_measuredWidth(), web_measuredHeight()); }
 
     /** Here the same as the layout bounds: effects and clips do not count. */
     public Bounds getBoundsInLocal() { return getLayoutBounds(); }
 
     /** Where the node is in its parent, transforms included. */
     public Bounds getBoundsInParent() {
-        var self = self();
-        if (element == null) return new Bounds(self.getLayoutX() + originX(), self.getLayoutY() + originY(), 0, 0);
-        var mine = Js.rect(element);
-        var up = owner;
-        if (up == null || up.element == null) return new Bounds(mine.getX(), mine.getY(), mine.getWidth(), mine.getHeight());
-        var from = Js.rect(up.element);
-        return new Bounds(mine.getX() - from.getX() + up.originX(), mine.getY() - from.getY() + up.originY(), mine.getWidth(), mine.getHeight());
+        var self = web_self();
+        if (web_element == null) return new Bounds(self.getLayoutX() + web_originX(), self.getLayoutY() + web_originY(), 0, 0);
+        var mine = Js.rect(web_element);
+        var up = web_owner;
+        if (up == null || up.web_element == null) return new Bounds(mine.getX(), mine.getY(), mine.getWidth(), mine.getHeight());
+        var from = Js.rect(up.web_element);
+        return new Bounds(mine.getX() - from.getX() + up.web_originX(), mine.getY() - from.getY() + up.web_originY(), mine.getWidth(), mine.getHeight());
     }
 
     public boolean isResizable() { return false; }
@@ -54,7 +56,7 @@ public abstract class NodeLayout extends NodeBase {
     public void autosize() { }
 
     public void relocate(double x, double y) {
-        var self = self();
+        var self = web_self();
         var bounds = getLayoutBounds();
         self.setLayoutX(x - bounds.getMinX());
         self.setLayoutY(y - bounds.getMinY());
@@ -65,8 +67,8 @@ public abstract class NodeLayout extends NodeBase {
         relocate(x, y);
     }
 
-    public double prefWidth(double height) { return measuredWidth(); }
-    public double prefHeight(double width) { return measuredHeight(); }
+    public double prefWidth(double height) { return web_measuredWidth(); }
+    public double prefHeight(double width) { return web_measuredHeight(); }
     public double minWidth(double height) { return prefWidth(height); }
     public double minHeight(double width) { return prefHeight(width); }
     public double maxWidth(double height) { return prefWidth(height); }
@@ -74,7 +76,7 @@ public abstract class NodeLayout extends NodeBase {
 
     /** Disabled itself or by a parent. */
     public final boolean isDisabled() {
-        for (var n = self(); n != null; n = n.getParent()) if (n.isDisable()) return true;
+        for (var n = web_self(); n != null; n = n.getParent()) if (n.isDisable()) return true;
         return false;
     }
 }

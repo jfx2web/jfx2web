@@ -1,5 +1,12 @@
 package jfx2web;
 
+import javafx.scene.input.RotateEvent;
+import javafx.scene.input.ScrollEvent;
+import javafx.scene.input.SwipeEvent;
+import javafx.scene.input.TouchEvent;
+import javafx.scene.input.TouchPoint;
+import javafx.scene.input.ZoomEvent;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -12,14 +19,14 @@ import org.teavm.jso.JSObject;
  * Makes JavaFX's gestures of one element's touch pointers and Ctrl+wheel. There is one per node with a gesture handler.
  * A consumed gesture is marked on the DOM event, so that a parent still follows the fingers but keeps quiet.
  */
-final class Gestures {
+public final class Gestures {
     private static final Map<Handlers, Gestures> ALL = new java.util.IdentityHashMap<>();
 
-    static void register(EventType<?>... types) {
+    public static void register(EventType<?>... types) {
         for (var type : types) Source.ALL.put(type, Gestures::follow);
     }
 
-    static void follow(Handlers handlers, boolean capture) { ALL.computeIfAbsent(handlers, Gestures::new).wire(capture); }
+    public static void follow(Handlers handlers, boolean capture) { ALL.computeIfAbsent(handlers, Gestures::new).wire(capture); }
 
     private final Handlers handlers;
     private final Map<Integer, double[]> fingers = new LinkedHashMap<>();

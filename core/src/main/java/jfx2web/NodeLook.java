@@ -1,5 +1,9 @@
 package jfx2web;
 
+import javafx.scene.Cursor;
+import javafx.scene.effect.Effect;
+import javafx.scene.transform.Transform;
+
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleDoubleProperty;
@@ -26,25 +30,25 @@ public abstract class NodeLook extends NodeMore {
     private Transforms transforms;
 
     public final javafx.collections.ObservableList<Transform> getTransforms() {
-        if (transforms == null) transforms = new Transforms(self());
+        if (transforms == null) transforms = new Transforms(web_self());
         return transforms.list;
     }
 
     /** {@link #getTransforms} as one matrix, in this node's own coordinates; rotate, scale and translate are not in it. */
-    public final Matrix transformMatrix() {
+    public final Matrix web_transformMatrix() {
         var all = Matrix.IDENTITY;
-        if (transforms != null) for (var each : transforms.list) all = all.times(each.matrix());
+        if (transforms != null) for (var each : transforms.list) all = all.times(each.web_matrix());
         return all;
     }
 
-    final void retransform() { if (transforms != null) transforms.apply(); }
+    public final void web_retransform() { if (transforms != null) transforms.apply(); }
 
     private DoubleProperty number(String name, double initial) { return new SimpleDoubleProperty(this, name, initial); }
 
     public final DoubleProperty opacityProperty() {
         if (opacity == null) {
             opacity = number("opacity", 1);
-            mirror(opacity, 1.0, (el, v) -> Dom.style(el, "opacity", String.valueOf(v.doubleValue())));
+            web_mirror(opacity, 1.0, (el, v) -> Dom.style(el, "opacity", String.valueOf(v.doubleValue())));
         }
         return opacity;
     }
@@ -52,7 +56,7 @@ public abstract class NodeLook extends NodeMore {
     public final DoubleProperty rotateProperty() {
         if (rotate == null) {
             rotate = number("rotate", 0);
-            mirror(rotate, 0.0, (el, v) -> transform(el, "rotate", v.doubleValue() + "deg"));
+            web_mirror(rotate, 0.0, (el, v) -> transform(el, "rotate", v.doubleValue() + "deg"));
         }
         return rotate;
     }
@@ -69,7 +73,7 @@ public abstract class NodeLook extends NodeMore {
 
     private DoubleProperty scale(String name) {
         var p = number(name, 1);
-        mirror(p, 1.0, (el, v) -> transform(el, "scale", getScaleX() + " " + getScaleY()));
+        web_mirror(p, 1.0, (el, v) -> transform(el, "scale", getScaleX() + " " + getScaleY()));
         return p;
     }
 
@@ -85,7 +89,7 @@ public abstract class NodeLook extends NodeMore {
 
     private DoubleProperty translate(String name) {
         var p = number(name, 0);
-        mirror(p, 0.0, (el, v) -> transform(el, "translate", Dom.px(getTranslateX()) + " " + Dom.px(getTranslateY())));
+        web_mirror(p, 0.0, (el, v) -> transform(el, "translate", Dom.px(getTranslateX()) + " " + Dom.px(getTranslateY())));
         return p;
     }
 
@@ -108,22 +112,22 @@ public abstract class NodeLook extends NodeMore {
 
     private DoubleProperty layout(String name) {
         var p = number(name, 0);
-        p.addListener((o, was, now) -> self().constrained());
+        p.addListener((o, was, now) -> web_self().web_constrained());
         return p;
     }
 
     /** Whether this node's own -fx-base also changes its colours under the mouse and pressed, as a button's does. */
-    protected boolean baseChangesStates() { return false; }
+    protected boolean web_baseChangesStates() { return false; }
 
     /** JavaFX CSS declarations or web CSS; see {@link FxStyle}. */
     /** The style changed: for what a stylesheet cannot reach. */
-    protected void styled(String style) { }
+    protected void web_styled(String style) { }
 
     public final StringProperty styleProperty() {
         if (style == null) {
             style = new SimpleStringProperty(this, "style", "");
-            style.addListener((o, was, now) -> styled(now));
-            mirror(style, "", (el, v) -> Js.inlineStyle(el, FxStyle.css(el, v, baseChangesStates())));
+            style.addListener((o, was, now) -> web_styled(now));
+            web_mirror(style, "", (el, v) -> Js.inlineStyle(el, FxStyle.css(el, v, web_baseChangesStates())));
         }
         return style;
     }
@@ -131,7 +135,7 @@ public abstract class NodeLook extends NodeMore {
     public final ObjectProperty<Effect> effectProperty() {
         if (effect == null) {
             effect = new SimpleObjectProperty<>(this, "effect");
-            mirror(effect.flatMap(e -> e.css), null, (el, v) -> Js.effect(el, v));
+            web_mirror(effect.flatMap(e -> e.web_css), null, (el, v) -> Js.effect(el, v));
         }
         return effect;
     }
@@ -139,7 +143,7 @@ public abstract class NodeLook extends NodeMore {
     public final ObjectProperty<Cursor> cursorProperty() {
         if (cursor == null) {
             cursor = new SimpleObjectProperty<>(this, "cursor");
-            mirror(cursor, null, (el, v) -> Dom.style(el, "cursor", v == null ? null : v.css));
+            web_mirror(cursor, null, (el, v) -> Dom.style(el, "cursor", v == null ? null : v.web_css));
         }
         return cursor;
     }

@@ -1,26 +1,29 @@
 package jfx2web;
 
+import javafx.concurrent.Worker;
+import javafx.concurrent.WorkerStateEvent;
+
 import javafx.beans.property.*;
 import javafx.event.EventHandler;
 import javafx.event.EventType;
 
 /** The observable state shared by Task and Service. */
 public abstract class WorkerBase<V> implements Worker<V> {
-    final ReadOnlyObjectWrapper<State> state = new ReadOnlyObjectWrapper<>(this, "state", State.READY);
-    final ReadOnlyObjectWrapper<V> value = new ReadOnlyObjectWrapper<>(this, "value");
-    final ReadOnlyObjectWrapper<Throwable> exception = new ReadOnlyObjectWrapper<>(this, "exception");
-    final ReadOnlyDoubleWrapper workDone = new ReadOnlyDoubleWrapper(this, "workDone", -1);
-    final ReadOnlyDoubleWrapper totalWork = new ReadOnlyDoubleWrapper(this, "totalWork", -1);
-    final ReadOnlyDoubleWrapper progress = new ReadOnlyDoubleWrapper(this, "progress", -1);
-    final ReadOnlyBooleanWrapper running = new ReadOnlyBooleanWrapper(this, "running");
-    final ReadOnlyStringWrapper message = new ReadOnlyStringWrapper(this, "message", "");
-    final ReadOnlyStringWrapper title = new ReadOnlyStringWrapper(this, "title", "");
+    public final ReadOnlyObjectWrapper<State> web_state = new ReadOnlyObjectWrapper<>(this, "state", State.READY);
+    public final ReadOnlyObjectWrapper<V> web_value = new ReadOnlyObjectWrapper<>(this, "value");
+    public final ReadOnlyObjectWrapper<Throwable> web_exception = new ReadOnlyObjectWrapper<>(this, "exception");
+    public final ReadOnlyDoubleWrapper web_workDone = new ReadOnlyDoubleWrapper(this, "workDone", -1);
+    public final ReadOnlyDoubleWrapper web_totalWork = new ReadOnlyDoubleWrapper(this, "totalWork", -1);
+    public final ReadOnlyDoubleWrapper web_progress = new ReadOnlyDoubleWrapper(this, "progress", -1);
+    public final ReadOnlyBooleanWrapper web_running = new ReadOnlyBooleanWrapper(this, "running");
+    public final ReadOnlyStringWrapper web_message = new ReadOnlyStringWrapper(this, "message", "");
+    public final ReadOnlyStringWrapper web_title = new ReadOnlyStringWrapper(this, "title", "");
     private EventHandler<WorkerStateEvent> onScheduled, onRunning, onSucceeded, onCancelled, onFailed;
 
-    WorkerBase() { }
+    public WorkerBase() { }
 
     /** Calls the handler and the hook of a state just entered. */
-    void entered(State now) {
+    public void web_entered(State now) {
         var handler = switch (now) {
             case SCHEDULED -> onScheduled;
             case RUNNING -> onRunning;
@@ -62,22 +65,22 @@ public abstract class WorkerBase<V> implements Worker<V> {
     public final void setOnCancelled(EventHandler<WorkerStateEvent> h) { onCancelled = h; }
     public final void setOnFailed(EventHandler<WorkerStateEvent> h) { onFailed = h; }
 
-    @Override public final State getState() { return state.get(); }
-    @Override public final ReadOnlyObjectProperty<State> stateProperty() { return state.getReadOnlyProperty(); }
-    @Override public final V getValue() { return value.get(); }
-    @Override public final ReadOnlyObjectProperty<V> valueProperty() { return value.getReadOnlyProperty(); }
-    @Override public final Throwable getException() { return exception.get(); }
-    @Override public final ReadOnlyObjectProperty<Throwable> exceptionProperty() { return exception.getReadOnlyProperty(); }
-    @Override public final double getWorkDone() { return workDone.get(); }
-    @Override public final ReadOnlyDoubleProperty workDoneProperty() { return workDone.getReadOnlyProperty(); }
-    @Override public final double getTotalWork() { return totalWork.get(); }
-    @Override public final ReadOnlyDoubleProperty totalWorkProperty() { return totalWork.getReadOnlyProperty(); }
-    @Override public final double getProgress() { return progress.get(); }
-    @Override public final ReadOnlyDoubleProperty progressProperty() { return progress.getReadOnlyProperty(); }
-    @Override public final boolean isRunning() { return running.get(); }
-    @Override public final ReadOnlyBooleanProperty runningProperty() { return running.getReadOnlyProperty(); }
-    @Override public final String getMessage() { return message.get(); }
-    @Override public final ReadOnlyStringProperty messageProperty() { return message.getReadOnlyProperty(); }
-    @Override public final String getTitle() { return title.get(); }
-    @Override public final ReadOnlyStringProperty titleProperty() { return title.getReadOnlyProperty(); }
+    @Override public final State getState() { return web_state.get(); }
+    @Override public final ReadOnlyObjectProperty<State> stateProperty() { return web_state.getReadOnlyProperty(); }
+    @Override public final V getValue() { return web_value.get(); }
+    @Override public final ReadOnlyObjectProperty<V> valueProperty() { return web_value.getReadOnlyProperty(); }
+    @Override public final Throwable getException() { return web_exception.get(); }
+    @Override public final ReadOnlyObjectProperty<Throwable> exceptionProperty() { return web_exception.getReadOnlyProperty(); }
+    @Override public final double getWorkDone() { return web_workDone.get(); }
+    @Override public final ReadOnlyDoubleProperty workDoneProperty() { return web_workDone.getReadOnlyProperty(); }
+    @Override public final double getTotalWork() { return web_totalWork.get(); }
+    @Override public final ReadOnlyDoubleProperty totalWorkProperty() { return web_totalWork.getReadOnlyProperty(); }
+    @Override public final double getProgress() { return web_progress.get(); }
+    @Override public final ReadOnlyDoubleProperty progressProperty() { return web_progress.getReadOnlyProperty(); }
+    @Override public final boolean isRunning() { return web_running.get(); }
+    @Override public final ReadOnlyBooleanProperty runningProperty() { return web_running.getReadOnlyProperty(); }
+    @Override public final String getMessage() { return web_message.get(); }
+    @Override public final ReadOnlyStringProperty messageProperty() { return web_message.getReadOnlyProperty(); }
+    @Override public final String getTitle() { return web_title.get(); }
+    @Override public final ReadOnlyStringProperty titleProperty() { return web_title.getReadOnlyProperty(); }
 }

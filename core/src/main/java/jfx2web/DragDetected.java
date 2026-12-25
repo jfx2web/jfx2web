@@ -1,11 +1,13 @@
 package jfx2web;
 
+import javafx.scene.input.MouseEvent;
+
 import javafx.event.EventType;
 import org.teavm.jso.JSBody;
 import org.teavm.jso.JSObject;
 
 /** DRAG_DETECTED is the browser's dragstart: the element becomes draggable, and a drag goes on only if startDragAndDrop is called. */
-final class DragDetected {
+public final class DragDetected {
     private DragDetected() {}
 
     static final EventType<MouseEvent> TYPE = new EventType<>(MouseEvent.ANY, "DRAG_DETECTED");
@@ -27,8 +29,8 @@ final class DragDetected {
         Detected(Handlers h, JSObject el, JsEvent e) { super(h, el, e, TYPE); }
 
         @Override
-        void after(JsEvent e) {
-            super.after(e);
+        public void web_after(JsEvent e) {
+            super.web_after(e);
             // nothing above can still start it: no drag
             if (!Drag.started && (isConsumed() || !outerDraggable(e))) e.preventDefault();
         }

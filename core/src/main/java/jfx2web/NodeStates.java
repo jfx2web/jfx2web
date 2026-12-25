@@ -10,12 +10,12 @@ public abstract class NodeStates extends NodeLook {
     private ReadOnlyBooleanWrapper hover, pressed, focused;
     private BooleanProperty focusTraversable;
 
-    NodeStates() { }
+    public NodeStates() { }
 
     public final ReadOnlyBooleanProperty hoverProperty() {
         if (hover == null) {
             hover = new ReadOnlyBooleanWrapper(this, "hover");
-            whenShown(el -> {
+            web_whenShown(el -> {
                 hover.set(Js.matches(el, ":hover"));
                 Js.listen(el, "mouseenter", false, e -> hover.set(true));
                 Js.listen(el, "mouseleave", false, e -> hover.set(false));
@@ -27,7 +27,7 @@ public abstract class NodeStates extends NodeLook {
     public final ReadOnlyBooleanProperty pressedProperty() {
         if (pressed == null) {
             pressed = new ReadOnlyBooleanWrapper(this, "pressed");
-            whenShown(el -> Js.listen(el, "mousedown", false, down -> {
+            web_whenShown(el -> Js.listen(el, "mousedown", false, down -> {
                 pressed.set(true);
                 Js.onRelease(up -> pressed.set(false));
             }));
@@ -38,12 +38,12 @@ public abstract class NodeStates extends NodeLook {
     public final ReadOnlyBooleanProperty focusedProperty() {
         if (focused == null) {
             focused = new ReadOnlyBooleanWrapper(this, "focused");
-            whenShown(el -> {
+            web_whenShown(el -> {
                 focused.set(focusOwnerNow());
-                Js.listen(el, "focusin", false, e -> focused.set(deepest(e.getTarget()) == self()));
+                Js.listen(el, "focusin", false, e -> focused.set(web_deepest(e.getTarget()) == web_self()));
                 Js.listen(el, "focusout", false, e -> {
                     var next = e.getRelatedTarget();
-                    if (next == null || !Js.contains(el, next) || deepest(next) != self()) focused.set(false);
+                    if (next == null || !Js.contains(el, next) || web_deepest(next) != web_self()) focused.set(false);
                 });
             });
         }
@@ -52,29 +52,29 @@ public abstract class NodeStates extends NodeLook {
 
     private boolean focusOwnerNow() {
         var active = Js.activeElement();
-        return element != null && active != null && Js.contains(element, active) && deepest(active) == self();
+        return web_element != null && active != null && Js.contains(web_element, active) && web_deepest(active) == web_self();
     }
 
     /** Controls are reached by Tab, other nodes are not, as in JavaFX. */
     public final BooleanProperty focusTraversableProperty() {
         if (focusTraversable == null) {
-            focusTraversable = new SimpleBooleanProperty(this, "focusTraversable", traversableByDefault());
-            mirror(focusTraversable, traversableByDefault(), (el, v) -> Js.traversable(el, v));
+            focusTraversable = new SimpleBooleanProperty(this, "focusTraversable", web_traversableByDefault());
+            web_mirror(focusTraversable, web_traversableByDefault(), (el, v) -> Js.traversable(el, v));
         }
         return focusTraversable;
     }
 
     /** Whether Tab reaches a node of this kind until told otherwise. */
-    protected boolean traversableByDefault() { return false; }
+    protected boolean web_traversableByDefault() { return false; }
 
-    public final boolean isHover() { return hover != null ? hover.get() : element != null && Js.matches(element, ":hover"); }
-    public final boolean isPressed() { return pressed != null ? pressed.get() : element != null && Js.matches(element, ":active"); }
+    public final boolean isHover() { return hover != null ? hover.get() : web_element != null && Js.matches(web_element, ":hover"); }
+    public final boolean isPressed() { return pressed != null ? pressed.get() : web_element != null && Js.matches(web_element, ":active"); }
     public final boolean isFocused() { return focused != null ? focused.get() : focusOwnerNow(); }
-    public final boolean isFocusTraversable() { return focusTraversable == null ? traversableByDefault() : focusTraversable.get(); }
+    public final boolean isFocusTraversable() { return focusTraversable == null ? web_traversableByDefault() : focusTraversable.get(); }
 
     public final void setFocusTraversable(boolean value) {
         focusTraversableProperty().set(value);
         // also when the value did not change: the element may not agree with the default
-        whenShown(el -> Js.traversable(el, isFocusTraversable()));
+        web_whenShown(el -> Js.traversable(el, isFocusTraversable()));
     }
 }

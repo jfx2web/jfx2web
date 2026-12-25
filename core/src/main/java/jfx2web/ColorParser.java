@@ -1,26 +1,28 @@
 package jfx2web;
 
+import javafx.scene.paint.Color;
+
 import jfx2web.css.Rgba;
 
 /** The texts Color.web takes: a name, #rgb(a), #rrggbb(aa) with #, 0x or nothing, rgb(), rgba(), hsl(), hsla(). */
-final class ColorParser {
+public final class ColorParser {
     private ColorParser() {}
 
-    static Color parse(String text) {
+    public static Color parse(String text) {
         var s = text.trim().toLowerCase();
         if (s.equals("transparent")) return Color.TRANSPARENT;
         if (s.startsWith("#")) return hex(s.substring(1), text);
         if (s.startsWith("0x")) return hex(s.substring(2), text);
         if (s.startsWith("rgb") || s.startsWith("hsl")) return function(s, text);
         var named = ColorNames.rgb(s);
-        return named >= 0 ? Color.hex(named) : hex(s, text);
+        return named >= 0 ? Color.web_hex(named) : hex(s, text);
     }
 
     private static Color hex(String h, String text) {
         for (var i = 0; i < h.length(); i++)
             if (Character.digit(h.charAt(i), 16) < 0) throw new IllegalArgumentException("not a colour: " + text);
         if (h.length() == 4) h = "" + h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2) + h.charAt(3) + h.charAt(3);
-        return Color.of(Rgba.hex(h));
+        return Color.web_of(Rgba.hex(h));
     }
 
     private static Color function(String s, String text) {

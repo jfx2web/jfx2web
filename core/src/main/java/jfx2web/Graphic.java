@@ -1,5 +1,8 @@
 package jfx2web;
 
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
+
 import static luvml.A.*;
 import static luvml.E.*;
 
@@ -18,76 +21,76 @@ import org.teavm.jso.JSObject;
  */
 public abstract class Graphic extends Node {
     /** Where the drawn bounds begin and how far they reach, in the node's own coordinates, as of the last drawing. */
-    protected double originX, originY, spanX, spanY;
+    protected double web_originX, web_originY, web_spanX, web_spanY;
     /** The element to draw into; null until the node is shown. */
-    protected JSObject host;
+    protected JSObject web_host;
     /** Who else follows the geometry: a node this one clips. */
     private List<InvalidationListener> watchers;
 
-    @Override double originX() { return originX; }
-    @Override double originY() { return originY; }
-    @Override boolean drawsItself() { return true; }
-    @Override double measuredWidth() { return element == null ? 0 : spanX - originX; }
-    @Override double measuredHeight() { return element == null ? 0 : spanY - originY; }
+    @Override public double web_originX() { return web_originX; }
+    @Override public double web_originY() { return web_originY; }
+    @Override public boolean web_drawsItself() { return true; }
+    @Override public double web_measuredWidth() { return web_element == null ? 0 : web_spanX - web_originX; }
+    @Override public double web_measuredHeight() { return web_element == null ? 0 : web_spanY - web_originY; }
 
     /** Draws the node into its host element and records its bounds. */
-    protected abstract void draw();
+    protected abstract void web_draw();
 
     /** x, y, width and height in the node's own coordinates, shown or not. */
-    protected abstract double[] box();
+    protected abstract double[] web_box();
 
     /** After anything {@link #draw} depends on has changed; the properties made with {@link #number} and the like call it. */
-    protected final void redraw() {
+    protected final void web_redraw() {
         if (watchers != null) for (var watcher : watchers) watcher.invalidated(null);
-        if (host == null) return;
-        draw();
-        retransform();
-        constrained();
+        if (web_host == null) return;
+        web_draw();
+        web_retransform();
+        web_constrained();
     }
 
     /** Follows this node's geometry, as a node does that is clipped by it. */
-    protected final void watch(InvalidationListener watcher, boolean on) {
+    protected final void web_watch(InvalidationListener watcher, boolean on) {
         if (watchers == null) watchers = new ArrayList<>(1);
         if (on) watchers.add(watcher);
         else watchers.remove(watcher);
     }
 
     /** A property of this node whose change redraws it. */
-    protected final DoubleProperty number(String name, double initial) {
+    protected final DoubleProperty web_number(String name, double initial) {
         var p = new SimpleDoubleProperty(this, name, initial);
-        p.addListener(o -> redraw());
+        p.addListener(o -> web_redraw());
         return p;
     }
 
-    protected final <T> ObjectProperty<T> value(String name, T initial) {
+    protected final <T> ObjectProperty<T> web_value(String name, T initial) {
         var p = new SimpleObjectProperty<T>(this, name, initial);
-        p.addListener(o -> redraw());
+        p.addListener(o -> web_redraw());
         return p;
     }
 
-    protected final BooleanProperty flag(String name, boolean initial) {
+    protected final BooleanProperty web_flag(String name, boolean initial) {
         var p = new SimpleBooleanProperty(this, name, initial);
-        p.addListener(o -> redraw());
+        p.addListener(o -> web_redraw());
         return p;
     }
 
-    protected final <T> ObservableList<T> list(ObservableList<T> list) {
-        list.addListener((ListChangeListener<T>) c -> redraw());
+    protected final <T> ObservableList<T> web_list(ObservableList<T> list) {
+        list.addListener((ListChangeListener<T>) c -> web_redraw());
         return list;
     }
 
-    @Override protected String naturalDisplay() { return "block"; }
+    @Override protected String web_naturalDisplay() { return "block"; }
 
     @Override
-    protected MutableElement_I<?> render() {
+    protected MutableElement_I<?> web_render() {
         return span(styleAttr("line-height:0"), Bind.element("graphic", el -> {
-            host = el;
-            redraw();
+            web_host = el;
+            web_redraw();
         }));
     }
 
     public Bounds getLayoutBounds() {
-        var b = box();
+        var b = web_box();
         return new Bounds(b[0], b[1], b[2], b[3]);
     }
 
@@ -95,7 +98,7 @@ public abstract class Graphic extends Node {
     @Override public Bounds getBoundsInLocal() { return getLayoutBounds(); }
 
     @Override public void relocate(double x, double y) {
-        var b = box();
+        var b = web_box();
         setLayoutX(x - b[0]);
         setLayoutY(y - b[1]);
     }

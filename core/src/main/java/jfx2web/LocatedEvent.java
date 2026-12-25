@@ -1,5 +1,7 @@
 package jfx2web;
 
+import javafx.scene.input.InputEvent;
+
 import javafx.event.Event;
 import javafx.event.EventType;
 import org.teavm.jso.JSObject;
@@ -8,7 +10,7 @@ import org.teavm.jso.JSObject;
 public abstract class LocatedEvent extends InputEvent {
     private final double x, y, sceneX, sceneY, screenX, screenY;
 
-    LocatedEvent(Handlers h, JSObject el, JsEvent e, EventType<? extends Event> type) {
+    public LocatedEvent(Handlers h, JSObject el, JsEvent e, EventType<? extends Event> type) {
         super(h, e, type);
         var box = Js.rect(el);
         sceneX = e.getClientX();

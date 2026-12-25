@@ -1,8 +1,15 @@
 package jfx2web;
 
+import javafx.geometry.HPos;
+import javafx.geometry.Insets;
+import javafx.geometry.VPos;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.layout.Region;
+
 /** A region's sizes, insets and the layout helpers of JavaFX for a subclass's {@link #layoutChildren}. */
 public abstract class RegionLayout extends Parent {
-    RegionLayout() { }
+    public RegionLayout() { }
 
     private Region region() { return (Region) (Object) this; }
 
@@ -11,8 +18,8 @@ public abstract class RegionLayout extends Parent {
     /** Sets the size in place of the preferred one; the parent no longer chooses it. */
     @Override
     public void resize(double width, double height) {
-        sizedByJava = true;
-        whenShown(el -> {
+        web_sizedByJava = true;
+        web_whenShown(el -> {
             Dom.style(el, "width", Math.max(0, width) + "px");
             Dom.style(el, "height", Math.max(0, height) + "px");
             Dom.style(el, "box-sizing", "border-box");
@@ -22,10 +29,10 @@ public abstract class RegionLayout extends Parent {
 
     @Override
     public void autosize() {
-        sizedByJava = false;
+        web_sizedByJava = false;
         var r = region();
         resize(r.prefWidth(-1), r.prefHeight(-1));
-        sizedByJava = false;
+        web_sizedByJava = false;
     }
 
     @Override
@@ -64,8 +71,8 @@ public abstract class RegionLayout extends Parent {
         return set == Region.USE_COMPUTED_SIZE ? computeMaxHeight(width) : set == Region.USE_PREF_SIZE ? prefHeight(width) : set;
     }
 
-    protected double computeMaxWidth(double height) { return probing ? PROBE : absolute || fillsWidth() ? Double.MAX_VALUE : prefWidth(height); }
-    protected double computeMaxHeight(double width) { return probing ? PROBE : absolute || fillsHeight() ? Double.MAX_VALUE : prefHeight(width); }
+    protected double computeMaxWidth(double height) { return web_probing ? web_PROBE : web_absolute || web_fillsWidth() ? Double.MAX_VALUE : prefWidth(height); }
+    protected double computeMaxHeight(double width) { return web_probing ? web_PROBE : web_absolute || web_fillsHeight() ? Double.MAX_VALUE : prefHeight(width); }
 
     public final Insets getInsets() { return region().getPadding(); }
     public double snappedTopInset() { return Math.ceil(getInsets().getTop()); }
@@ -89,18 +96,18 @@ public abstract class RegionLayout extends Parent {
         double w = width - m.getLeft() - m.getRight(), h = height - m.getTop() - m.getBottom();
         if (child.isResizable())
             child.resize(Math.max(child.minWidth(-1), Math.min(w, child.maxWidth(-1))), Math.max(child.minHeight(-1), Math.min(h, child.maxHeight(-1))));
-        positionInArea(child, x, y, width, height, baseline, m, halignment, valignment);
+        web_positionInArea(child, x, y, width, height, baseline, m, halignment, valignment);
     }
 
     protected void positionInArea(Node child, double x, double y, double width, double height, double baseline, HPos halignment, VPos valignment) {
-        positionInArea(child, x, y, width, height, baseline, Insets.EMPTY, halignment, valignment);
+        web_positionInArea(child, x, y, width, height, baseline, Insets.EMPTY, halignment, valignment);
     }
 
-    protected void positionInArea(Node child, double x, double y, double width, double height, double baseline, Insets margin, HPos halignment, VPos valignment) {
+    protected void web_positionInArea(Node child, double x, double y, double width, double height, double baseline, Insets margin, HPos halignment, VPos valignment) {
         var m = margin == null ? Insets.EMPTY : margin;
         var bounds = child.getLayoutBounds();
-        double w = child.isResizable() && child.element != null ? Layouts.width(child.element) : bounds.getWidth();
-        double h = child.isResizable() && child.element != null ? Layouts.height(child.element) : bounds.getHeight();
+        double w = child.isResizable() && child.web_element != null ? Layouts.width(child.web_element) : bounds.getWidth();
+        double h = child.isResizable() && child.web_element != null ? Layouts.height(child.web_element) : bounds.getHeight();
         double freeX = width - m.getLeft() - m.getRight() - w, freeY = height - m.getTop() - m.getBottom() - h;
         var across = halignment == HPos.LEFT ? 0 : halignment == HPos.RIGHT ? freeX : freeX / 2;
         var down = valignment == VPos.TOP ? 0 : valignment == VPos.CENTER ? freeY / 2 : freeY;

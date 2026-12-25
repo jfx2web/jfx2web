@@ -1,14 +1,19 @@
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
+
 /** The drag in progress: what it started from, and what was put on it (the browser hides that until the drop). */
-final class Drag {
+public final class Drag {
     private Drag() {}
 
     /** The data of the dragstart being handled. */
     static JsTransfer starting;
     static boolean started;
-    static Node source;
-    static ClipboardContent content;
+    public static Node source;
+    public static ClipboardContent content;
 
     static Dragboard start(Node from, TransferMode... modes) {
         if (starting == null) throw new IllegalStateException("startDragAndDrop is for the onDragDetected handler");
@@ -27,7 +32,7 @@ final class Drag {
         started = true;
         source = from;
         content = null;
-        Js.once(from.element, "dragend", e -> {
+        Js.once(from.web_element, "dragend", e -> {
             source = null;
             content = null;
         });

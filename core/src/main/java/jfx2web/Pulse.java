@@ -5,8 +5,8 @@ import java.util.List;
 import org.teavm.jso.browser.Window;
 
 /** One requestAnimationFrame loop for everything that moves; it runs only while something does, and holds it strongly. */
-final class Pulse {
-    interface Tick {
+public final class Pulse {
+    public interface Tick {
         /** Milliseconds, never running backwards. */
         void tick(double now);
     }
@@ -16,12 +16,12 @@ final class Pulse {
 
     private Pulse() {}
 
-    static void add(Tick tick) {
+    public static void add(Tick tick) {
         if (!RUNNING.contains(tick)) RUNNING.add(tick);
         ask();
     }
 
-    static void remove(Tick tick) { RUNNING.remove(tick); }
+    public static void remove(Tick tick) { RUNNING.remove(tick); }
 
     private static void ask() {
         if (asked || RUNNING.isEmpty()) return;

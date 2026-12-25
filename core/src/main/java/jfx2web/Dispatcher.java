@@ -4,7 +4,7 @@ import javafx.event.Event;
 import javafx.event.EventDispatchChain;
 import javafx.event.EventDispatcher;
 
-record Dispatcher(Handlers handlers) implements EventDispatcher {
+public record Dispatcher(Handlers handlers) implements EventDispatcher {
     @Override
     public Event dispatchEvent(Event event, EventDispatchChain tail) {
         var mine = event.copyFor(handlers.owner, event.getTarget());

@@ -1,13 +1,17 @@
 package jfx2web;
 
+import javafx.scene.image.PixelReader;
+import javafx.scene.image.PixelWriter;
+import javafx.scene.paint.Color;
+
 /** An image's pixels as ints in Java. */
-final class Pixels implements PixelReader, PixelWriter {
+public final class Pixels implements PixelReader, PixelWriter {
     final int width, height;
-    final int[] argb;
+    public final int[] argb;
     /** Told on the first write after the last showing. */
     private final Runnable changed;
 
-    Pixels(int width, int height, int[] argb, Runnable changed) {
+    public Pixels(int width, int height, int[] argb, Runnable changed) {
         this.width = width;
         this.height = height;
         this.argb = argb;

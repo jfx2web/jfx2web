@@ -1,5 +1,8 @@
 package jfx2web;
 
+import javafx.scene.Node;
+import javafx.scene.layout.Pane;
+
 import static luvml.E.*;
 
 import java.util.function.BiConsumer;
@@ -34,19 +37,19 @@ public final class Slot extends Pane {
     }
 
     /** One CSS property for a child, from {@link #placing}. */
-    public void lay(Node child, String property, String value) { set(child, property, value); }
+    public void lay(Node child, String property, String value) { web_set(child, property, value); }
 
     /** Places the children again, after something {@link #placing} depends on has changed. */
-    public void relayout() { relayoutAll(); }
+    public void relayout() { web_relayoutAll(); }
 
-    @Override protected String naturalDisplay() { return display; }
-
-    @Override
-    protected void place(Node child) { if (placer != null) placer.accept(this, child); }
+    @Override protected String web_naturalDisplay() { return display; }
 
     @Override
-    protected MutableElement_I<?> render() {
-        var el = div(childrenFragment());
+    protected void web_place(Node child) { if (placer != null) placer.accept(this, child); }
+
+    @Override
+    protected MutableElement_I<?> web_render() {
+        var el = div(web_childrenFragment());
         el.addAttributes(attrs);
         return el;
     }
@@ -54,7 +57,7 @@ public final class Slot extends Pane {
     /** A slot whose one child takes all of it, as content does in a JavaFX skin. */
     public static Slot filled(String styleClass, Attr_I<?>... attrs) {
         return new Slot(styleClass, attrs).display("grid").placing((slot, child) -> {
-            slot.set(child, "grid-area", "1 / 1");
+            slot.web_set(child, "grid-area", "1 / 1");
             Cells.align(slot, child, "start", "start");
         });
     }
